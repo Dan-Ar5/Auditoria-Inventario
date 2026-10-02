@@ -1,0 +1,25 @@
+{
+  "field_rules": [
+    {"pattern": "(^|_)(dni|cedula|ci|documento|doc_identidad|documento_identidad|pasaporte|ruc|nif|curp|ssn|rut|cpf)(_|$)", "category": "Identificación Gubernamental", "sensitivity": "Alta", "pii_class": "PII Básico"},
+    {"pattern": "(email|correo|mail)", "category": "Contacto", "sensitivity": "Media", "pii_class": "PII Básico"},
+    {"pattern": "(telefono|celular|phone|movil|whatsapp)", "category": "Contacto", "sensitivity": "Media", "pii_class": "PII Básico"},
+    {"pattern": "(nombre|nombres|apellido|apellidos|razon_social|full_name)", "category": "Identificación Personal", "sensitivity": "Alta", "pii_class": "PII Básico"},
+    {"pattern": "(direccion|domicilio|address|ubicacion|distrito)", "category": "Contacto", "sensitivity": "Media", "pii_class": "PII Básico"},
+    {"pattern": "(fecha_nac|nacimiento|birth|edad|age)", "category": "Identificación Personal", "sensitivity": "Media", "pii_class": "PII Básico"},
+    {"pattern": "(tarjeta|card|pan|cvv|cvc|iban|cuenta|clabe|swift|cci)", "category": "Financiera", "sensitivity": "Crítica", "pii_class": "Financiero"},
+    {"pattern": "(saldo|monto|importe|ingreso|sueldo|salario|balance|deuda|credito)", "category": "Financiera", "sensitivity": "Alta", "pii_class": "Financiero"},
+    {"pattern": "(huella|fingerprint|biometr|rostro|face|iris|retina|adn|dna|voz)", "category": "Biométrica", "sensitivity": "Crítica", "pii_class": "Sensible/Biométrico"},
+    {"pattern": "(salud|medic|diagnost|enfermedad|eps|sangre|discapacidad)", "category": "Salud", "sensitivity": "Crítica", "pii_class": "Sensible/Biométrico"},
+    {"pattern": "(genero|religion|orientacion|etnia|politic|sindical)", "category": "Categoría Especial", "sensitivity": "Alta", "pii_class": "Sensible/Biométrico"},
+    {"pattern": "(password|passwd|hash|token|secret|api_key|clave)", "category": "Credencial de Acceso", "sensitivity": "Crítica", "pii_class": "Sensible/Biométrico"},
+    {"pattern": "(usuario|username|user_id|account_id)", "category": "Identificador Técnico", "sensitivity": "Baja", "pii_class": "PII Básico"}
+  ],
+  "value_rules": {
+    "EMAIL": "[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\\.[a-zA-Z0-9-.]+",
+    "DNI_PE": "^\\d{8}$",
+    "CREDIT_CARD": "^(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14})$",
+    "PHONE": "^\\+?\\d[\\d\\s-]{6,14}$",
+    "IBAN": "^[A-Z]{2}\\d{2}[A-Z0-9]{10,30}$",
+    "IP": "^\\d{1,3}(\\.\\d{1,3}){3}$"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "entries": [
+    {
+      "match": "datos_facturacion",
+      "purpose": "Facturación y cobranza recurrente",
+      "base_legal": "Ejecución de contrato"
+    },
+    {
+      "match": "facturacion",
+      "purpose": "Emisión de comprobantes fiscales",
+      "base_legal": "Obligación legal"
+    },
+    {
+      "match": "transacciones",
+      "purpose": "Procesamiento de pagos y conciliación",
+      "base_legal": "Ejecución de contrato"
+    },
+    {
+      "match": "usuarios",
+      "purpose": "Gestión de cuentas y autenticación",
+      "base_legal": "Consentimiento"
+    },
+    {
+      "match": "perfiles_biometricos",
+      "purpose": "Autenticación biométrica de acceso",
+      "base_legal": "Consentimiento explícito"
+    },
+    {
+      "match": "logs_acceso",
+      "purpose": "Seguridad, trazabilidad y auditoría",
+      "base_legal": "Interés legítimo"
+    }
+  ]
+}

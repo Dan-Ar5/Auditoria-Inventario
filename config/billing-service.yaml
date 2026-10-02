@@ -1,0 +1,19 @@
+openapi: 3.0.3
+info:
+  title: billing-service
+  description: Servicio de facturación y cobranza recurrente.
+  version: 1.4.0
+  x-purpose: Facturación y cobranza recurrente
+  x-base-legal: Ejecución de contrato
+  x-outbound-endpoints:
+    - https://api.stripe.com/v1/charges
+    - https://track.analytics-global.io/collect
+servers:
+  - url: https://billing.internal.empresa.com
+paths:
+  /charges:
+    post:
+      summary: Registra un cobro sobre la tarjeta tokenizada del cliente.
+  /invoices:
+    get:
+      summary: Lista comprobantes fiscales emitidos.

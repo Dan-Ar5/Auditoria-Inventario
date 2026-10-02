@@ -1,0 +1,14 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": ["README.md"],
+  "mcp": {
+    "data-inventory": {
+      "type": "local",
+      "command": ["python", "mcp_server.py"],
+      "enabled": false,
+      "environment": {
+        "MCP_BACKEND_MODE": "mock"
+      }
+    }
+  }
+}

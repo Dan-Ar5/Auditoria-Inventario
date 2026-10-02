@@ -1,0 +1,21 @@
+vendors:
+  - name: Stripe Payments Europe
+    domain: api.stripe.com
+    country: Irlanda
+    dpa_on_file: true
+    contract_id: CTR-2025-0912
+  - name: SendGrid
+    domain: api.sendgrid.com
+    country: Estados Unidos
+    dpa_on_file: true
+    contract_id: CTR-2024-0455
+  - name: Analytics Global
+    domain: track.analytics-global.io
+    country: Singapur
+    dpa_on_file: false
+    contract_id: null
+  - name: AWS S3
+    domain: s3.amazonaws.com
+    country: Estados Unidos
+    dpa_on_file: true
+    contract_id: CTR-2023-0101

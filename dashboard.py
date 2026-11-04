@@ -13,10 +13,12 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import os
 import hashlib
 import json
 import subprocess
 import threading
+import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -30,6 +32,7 @@ BASE_DIR = Path(__file__).resolve().parent
 PANEL_HTML = BASE_DIR / "panel" / "index.html"
 OUT_DIR = BASE_DIR / "out" / "panel"
 MAX_BODY = 400_000
+STEP_PAUSE = float(os.environ.get("PANEL_PAUSA", "0.12"))  # segundos entre pasos en pantalla
 
 STATE: Dict[str, Any] = {"agent": None, "info": {}, "results": {}, "lock": threading.Lock()}
 
@@ -117,11 +120,15 @@ class PanelHandler(BaseHTTPRequestHandler):
                 self.wfile.write((json.dumps(payload, ensure_ascii=False, default=str) + "\n").encode("utf-8"))
                 self.wfile.flush()
 
+            def event(e: Dict[str, Any]) -> None:
+                send({"tipo": "evento", **e})
+                time.sleep(STEP_PAUSE)  # pausa breve para que el avance se pueda seguir en pantalla
+
             try:
-                result = STATE["agent"].audit_case(case, on_event=lambda e: send({"tipo": "evento", **e}))
+                result = STATE["agent"].audit_case(case, on_event=event)
                 STATE["results"][result["audit_id"]] = result
                 send({"tipo": "resultado", "registro": result})
-            except (BrokenPipeError, ConnectionResetError):
+            except ConnectionError:  # el navegador cerró la conexión
                 return
             except Exception as exc:  # noqa: BLE001 - se informa al panel en lugar de cortar la conexión
                 send({"tipo": "error", "mensaje": f"{type(exc).__name__}: {exc}"})

@@ -325,7 +325,7 @@ class DataInventoryAgent:
             findings.append(_finding(
                 "CONSENTIMIENTO_NO_VALIDO", "Alta", "A.1.2.4 / A.1.2.5",
                 f"El Supervisor de Consentimientos dictaminó No Conforme ({'; '.join(failing).lower()}).",
-                f"Corregir el consentimiento de «{table}» según el informe {check.get('audit_id')}: {first_action}"))
+                f"Corregir el consentimiento de «{table}»: {first_action[0].lower() + first_action[1:]}"))
             self._emit("consentimiento", "alerta", "No conforme según AGT-CONSENT-01", table, consentimiento=check)
         elif check.get("estado") == "CONFORME":
             self._emit("consentimiento", "ok", "Conforme según AGT-CONSENT-01", table, consentimiento=check)

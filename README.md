@@ -56,6 +56,9 @@ inventario funciona igual y marca el consentimiento como «no verificado».
 
 ## Uso
 
+**Lo más simple:** doble clic en `Iniciar_Panel.bat`. Se abre el panel en el navegador.
+
+
 ```bash
 python dashboard.py                 # panel web en http://127.0.0.1:8766
 python run_demo.py                  # audita todos los casos y genera los entregables en out/

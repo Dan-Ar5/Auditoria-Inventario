@@ -21,6 +21,7 @@ def server(tmp_path, monkeypatch):
     monkeypatch.setitem(dashboard.STATE, "info", {"agente": "AGT-DATA-INV-01", "consentimiento": info["consentimiento"]})
     monkeypatch.setitem(dashboard.STATE, "results", {})
     monkeypatch.setattr(dashboard, "OUT_DIR", tmp_path)
+    monkeypatch.setattr(dashboard, "STEP_PAUSE", 0)
     monkeypatch.setattr(dashboard, "export_pdf", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("sin navegador en pruebas")))
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), dashboard.PanelHandler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()

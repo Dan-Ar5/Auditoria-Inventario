@@ -5,7 +5,7 @@
     "data-inventory": {
       "type": "local",
       "command": ["python", "mcp_server.py"],
-      "enabled": false,
+      "enabled": true,
       "environment": {
         "MCP_BACKEND_MODE": "mock"
       }

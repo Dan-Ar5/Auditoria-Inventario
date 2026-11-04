@@ -1,0 +1,26 @@
+{
+  "id": "clinica",
+  "organizacion": "Clínica VidaSur S.A.C.",
+  "sector": "Salud",
+  "descripcion": "Clínica con datos de salud: una tabla de pacientes sin finalidad declarada y resultados enviados a un laboratorio externo no registrado.",
+  "db_uri": "postgresql://auditor@vidasur.local:5432/clinica",
+  "esquema": "public",
+  "ropa_base": ["public.citas"],
+  "tablas": {
+    "pacientes": {
+      "columnas": {"id": "integer", "nombres": "varchar(120)", "dni": "varchar(8)", "fecha_nacimiento": "date", "telefono": "varchar(20)", "grupo_sanguineo": "varchar(3)", "alergias": "text"},
+      "muestra": [{"nombres": "Jorge Huamán", "dni": "40213587", "telefono": "954123987", "grupo_sanguineo": "O+", "alergias": "penicilina"}]
+    },
+    "historias_clinicas": {
+      "columnas": {"id": "integer", "paciente_id": "integer", "diagnostico": "text", "receta_medica": "text", "medico_tratante": "varchar(120)", "fecha_atencion": "date"},
+      "muestra": [{"diagnostico": "hipertensión arterial", "receta_medica": "losartán 50 mg", "medico_tratante": "Dra. Salas"}],
+      "servicio": {"purpose_declared": "Atención médica y seguimiento del paciente", "base_legal": "Consentimiento", "purpose_source": "formulario de admisión"},
+      "endpoints": ["https://api.labclinico-externo.pe/resultados"]
+    },
+    "citas": {
+      "columnas": {"id": "integer", "paciente_id": "integer", "fecha_cita": "timestamp", "especialidad": "varchar(60)", "estado": "varchar(20)"},
+      "muestra": [{"especialidad": "Cardiología", "estado": "confirmada"}],
+      "servicio": {"purpose_declared": "Programación de citas médicas", "base_legal": "Ejecución de contrato", "purpose_source": "RoPA base"}
+    }
+  }
+}

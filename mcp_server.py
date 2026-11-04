@@ -5,8 +5,11 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from agente.backends import build_backend
+from agente.cases import CASES_DIR, list_cases, load_case
 from agente.classification import PIIEngine
 from agente.config_readers import VendorRegistry
+from agente.consent_bridge import ConsentBridge
+from agente.factory import build_agent
 from agente.hitl import GovernanceLog
 
 try:
@@ -19,6 +22,7 @@ CONFIG_DIR = BASE_DIR / "config"
 OUT_DIR = BASE_DIR / "out"
 
 _BACKEND = None
+_AGENT = None
 
 
 def _backend():
@@ -33,6 +37,13 @@ def _backend():
             kwargs["db_uri"] = os.environ.get("AUDIT_DB_URI", "")
         _BACKEND = build_backend(mode, **kwargs)
     return _BACKEND
+
+
+def _agent():
+    global _AGENT
+    if _AGENT is None:
+        _AGENT, _ = build_agent(out_dir=OUT_DIR / "mcp")
+    return _AGENT
 
 
 def mcp_tool_inspect_schema(db_uri: str, target_schema: str) -> Dict[str, Any]:
@@ -51,18 +62,39 @@ def mcp_tool_read_vendor_registry() -> Dict[str, Any]:
 
 
 def mcp_tool_emit_ropa_entry(activity_record: Dict[str, Any]) -> Dict[str, Any]:
-    """Envía el borrador de la actividad de tratamiento a la Capa de Gobernanza."""
-    return _backend().mcp_tool_emit_ropa_entry(activity_record).to_dict()
+    """Envía a la Capa de Gobernanza una actividad generada por el agente (rechaza registros externos o alterados)."""
+    return _agent().mcp.mcp_tool_emit_ropa_entry(activity_record).to_dict()
+
+
+def mcp_tool_list_cases() -> Dict[str, Any]:
+    """Lista los casos (empresas) disponibles en casos/."""
+    return {"tool": "mcp_tool_list_cases", "ok": True,
+            "data": [{k: c[k] for k in ("archivo", "id", "organizacion", "sector", "tablas")} for c in list_cases(CASES_DIR)]}
+
+
+def mcp_tool_audit_case(case_file: str) -> Dict[str, Any]:
+    """Audita un caso completo de casos/ (inventario, transferencias, consentimiento) y deja las observaciones al DPO."""
+    path = (CASES_DIR / Path(case_file).name).resolve()
+    if not path.exists():
+        return {"tool": "mcp_tool_audit_case", "ok": False, "data": None, "error": f"No existe {path.name} en casos/."}
+    result = _agent().audit_case(load_case(path))
+    return {"tool": "mcp_tool_audit_case", "ok": True, "data": result}
+
+
+def mcp_tool_check_consent(evidence_file: str) -> Dict[str, Any]:
+    """Pide al Supervisor de Consentimientos (AGT-CONSENT-01) que revise una evidencia de casos/evidencias/."""
+    path = (CASES_DIR / "evidencias" / Path(evidence_file).name).resolve()
+    return {"tool": "mcp_tool_check_consent", "ok": path.exists(),
+            "data": ConsentBridge(out_dir=OUT_DIR / "mcp" / "consentimiento").verify(path)}
 
 
 def create_server():
     if FastMCP is None:
         raise RuntimeError("El paquete 'mcp' no está instalado. Ejecuta: pip install -r requirements.txt")
     server = FastMCP("data-inventory-mcp")
-    server.tool()(mcp_tool_inspect_schema)
-    server.tool()(mcp_tool_scan_pii_patterns)
-    server.tool()(mcp_tool_read_vendor_registry)
-    server.tool()(mcp_tool_emit_ropa_entry)
+    for tool in (mcp_tool_inspect_schema, mcp_tool_scan_pii_patterns, mcp_tool_read_vendor_registry,
+                 mcp_tool_emit_ropa_entry, mcp_tool_list_cases, mcp_tool_audit_case, mcp_tool_check_consent):
+        server.tool()(tool)
     return server
 
 

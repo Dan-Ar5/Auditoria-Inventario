@@ -1,123 +1,71 @@
+"""Demo de punta a punta: audita todos los casos de casos/ y genera los entregables en out/.
+
+  python run_demo.py                 # todos los casos, con Llama 3 si Ollama está abierto
+  python run_demo.py --sin-llm       # sin Ollama
+  python run_demo.py --caso tiendaandina
+  python run_demo.py --simular-dpo   # como la versión original: aprueba el primer ticket y rechaza el último
+"""
 from __future__ import annotations
 
-import json
+import argparse
 from pathlib import Path
 
-from agente import (
-    DataInventoryAgent,
-    EnvReader,
-    GovernanceLog,
-    HITLQueue,
-    OllamaReasoner,
-    OpenAPIReader,
-    PurposeCatalog,
-    PIIEngine,
-    VendorRegistry,
-    build_backend,
-    build_evidence_matrix,
-    export_csv,
-    export_json,
-    export_xlsx,
-)
+from agente import OllamaReasoner, build_agent, export_case, export_pdf, load_case, summarize
+from agente.cases import CASES_DIR
 
 BASE_DIR = Path(__file__).resolve().parent
-CONFIG_DIR = BASE_DIR / "config"
 OUT_DIR = BASE_DIR / "out"
-
-DB_URI = "postgresql://audit@localhost:5432/crm"
-
-SAMPLE_DATA = {
-    "transacciones": [
-        {"num_tarjeta": "4111111111111111", "cvv": "123", "monto": "150.00"},
-        {"num_tarjeta": "5500000000000004", "cvv": "456", "monto": "89.90"},
-    ],
-    "usuarios": [
-        {"nombre": "Juan Perez", "email": "juan.perez@empresa.com", "dni": "12345678", "telefono": "987654321"},
-        {"nombre": "Ana Gomez", "email": "ana@empresa.com", "dni": "87654321", "telefono": "912345678"},
-    ],
-    "datos_facturacion": [
-        {"dni": "12345678", "correo_corp": "juan.perez@empresa.com", "num_tarjeta_hash": "4111111111111111"},
-    ],
-    "logs_acceso": [
-        {"username": "admin", "ip_origen": "192.168.1.10"},
-    ],
-    "perfiles_biometricos": [],
-}
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Demo del Agente de Inventario de Datos")
+    parser.add_argument("--caso", help="id o archivo del caso (por defecto, todos)")
+    parser.add_argument("--sin-llm", action="store_true")
+    parser.add_argument("--sin-consentimiento", action="store_true")
+    parser.add_argument("--simular-dpo", action="store_true", help="decide tickets automáticamente (solo para la demo)")
+    parser.add_argument("--sin-pdf", action="store_true")
+    args = parser.parse_args()
+
     OUT_DIR.mkdir(exist_ok=True)
-    pii_engine = PIIEngine.from_file(CONFIG_DIR / "pii_rules.json")
-    vendors = VendorRegistry.from_file(CONFIG_DIR / "vendors.yaml")
-    purpose_catalog = PurposeCatalog.from_file(CONFIG_DIR / "purpose_catalog.json")
-    governance = GovernanceLog(OUT_DIR / "governance_log.json")
-    hitl = HITLQueue(OUT_DIR / "pending_reviews.json", governance, OUT_DIR / "ropa_final.json")
-    reasoner = OllamaReasoner()
+    for stale in ("pending_reviews.json", "governance_log.json", "ropa_final.json"):
+        (OUT_DIR / stale).unlink(missing_ok=True)
+    agent, info = build_agent(out_dir=OUT_DIR, reasoner=OllamaReasoner(enabled=not args.sin_llm),
+                              consent=not args.sin_consentimiento)
+    print(f"[i] IA: {info['llm'] or 'no disponible'} | consentimientos: "
+          f"{'conectado (' + info['consentimiento_ruta'] + ')' if info['consentimiento'] else 'no disponible'} | "
+          f"proveedores: {info['proveedores']}")
 
-    backend = build_backend("mock", vendor_registry=vendors, governance_log=governance, pii_engine=pii_engine)
-    agent = DataInventoryAgent(
-        mcp_backend=backend,
-        hitl_queue=hitl,
-        reasoner=reasoner,
-        classifier=pii_engine,
-        purpose_catalog=purpose_catalog,
-        env_reader=EnvReader({
-            "SERVICE_NAME": "user-service",
-            "SERVICE_PURPOSE": "Gestión de cuentas y autenticación de usuarios",
-            "BASE_LEGAL": "Consentimiento",
-        }),
-        known_activities={"public.logs_acceso"},
-    )
+    files = sorted(CASES_DIR.glob("caso_*.json"))
+    if args.caso:
+        files = [f for f in files if args.caso in (f.stem, f.name, f.stem.replace("caso_", ""))]
+    for file in files:
+        result = agent.audit_case(load_case(file))
+        s = result["summary"]
+        print(f"\n== {result['organization']} ({result['audit_id']})")
+        for a in result["assets"]:
+            status = a["audit_controls"]["A.1.2.9_ropa_status"]
+            codes = ", ".join(f["codigo"] for f in a["findings"]) or "sin observaciones"
+            print(f"  {a['source']['table']:<26} {status:<25} {codes}")
+        print(f"  -> {s['registrados']} inscritas, {s['pendientes']} al DPO, {s['campos_pii']} campos personales, "
+              f"{s['sin_dpa']} envíos sin DPA")
+        folder = OUT_DIR / result["case_id"]
+        export_case(result, folder, agent.mcp.call_log, agent.hitl_queue.decisions)
+        if not args.sin_pdf:
+            try:
+                print(f"  informe: {export_pdf(result, folder / f'inventario_{result['case_id']}.pdf')}")
+            except RuntimeError as exc:
+                print(f"  informe PDF no disponible: {exc}")
 
-    print(f"[i] Ollama disponible: {reasoner.is_available()} (modelo={reasoner.model})")
-    print(f"[i] Modo backend: mock | proveedores cargados: {len(vendors.all())}")
-
-    openapi_context = OpenAPIReader(CONFIG_DIR / "billing-service.yaml").read()
-    schema = backend.mcp_tool_inspect_schema(DB_URI, "public")
-    tables = [table["name"] for table in schema.data["tables"]]
-
-    records = []
-    for table in tables:
-        context = openapi_context if table == "transacciones" else None
-        endpoints = openapi_context.get("endpoints") if table == "transacciones" else None
-        records.append(agent.audit_asset(
-            asset_name=f"public.{table}",
-            table_name=table,
-            db_uri=DB_URI,
-            service_context=context,
-            sample_data=SAMPLE_DATA.get(table),
-            external_endpoints=endpoints,
-        ))
-
-    export_json(records, OUT_DIR / "ropa_draft.json")
-    export_csv(records, OUT_DIR / "ropa_draft.csv")
-    try:
-        export_xlsx(records, OUT_DIR / "ropa_draft.xlsx")
-        xlsx_status = "ropa_draft.xlsx"
-    except RuntimeError as exc:
-        xlsx_status = f"no disponible ({exc})"
-
-    evidence = build_evidence_matrix(records, backend.call_log, hitl.decisions)
-    export_json(evidence, OUT_DIR / "matriz_evidencias.json")
-
-    print(f"\n[entregables] {len(records)} activos auditados")
-    print(f"  - ropa_draft.json / ropa_draft.csv / {xlsx_status}")
-    print(f"  - matriz_evidencias.json ({len(evidence)} evidencias)")
-
-    print("\n[cola HITL]")
-    for item in hitl.list_pending():
-        reason = item["record"]["hitl_trigger"]["reason"]
-        print(f"  - {item['ticket']}: {item['record']['asset_name']} -> {reason}")
-
-    tickets = [item["ticket"] for item in hitl.list_pending()]
-    if tickets:
-        hitl.approve(tickets[0], approver="dpo@empresa.com", note="Propósito validado y DPA verificado.")
-    if len(tickets) > 1:
-        hitl.reject(tickets[-1], approver="dpo@empresa.com", note="Falta base legal; se devuelve al área dueña.")
-
-    approved = hitl.consolidate()
-    print(f"\n[gobernanza] {len(approved)} registros aprobados consolidados en ropa_final.json")
-    print(json.dumps([r["inventory_id"] for r in approved], indent=2, ensure_ascii=False))
+    pending = agent.hitl_queue.list_pending()
+    print(f"\n[cola del DPO] {len(pending)} actividades pendientes en out/pending_reviews.json")
+    if args.simular_dpo and pending:
+        agent.hitl_queue.approve(pending[0]["ticket"], "dpo@empresa.com", "Demo: finalidad validada.")
+        if len(pending) > 1:
+            agent.hitl_queue.reject(pending[-1]["ticket"], "dpo@empresa.com", "Demo: se devuelve al área dueña.")
+        approved = agent.hitl_queue.consolidate()
+        print(f"[gobernanza] {len(approved)} aprobadas consolidadas en out/ropa_final.json (decisiones simuladas)")
+    else:
+        print("Las decisiones las toma el DPO: usa el panel (python dashboard.py) o --simular-dpo.")
 
 
 if __name__ == "__main__":

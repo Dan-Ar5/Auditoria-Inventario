@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import urllib.error
 import urllib.request
 from typing import Any, Callable, Dict, List, Optional
@@ -49,16 +50,31 @@ REACT_SCHEMA = {
 class OllamaReasoner:
     """Cliente mínimo para Ollama con fallback determinista."""
 
-    def __init__(self, model: str = "llama3.1", host: str = "http://localhost:11434", timeout: float = 8.0) -> None:
-        self.model = model
-        self.host = host.rstrip("/")
+    def __init__(self, model: Optional[str] = None, host: Optional[str] = None, timeout: float = 90.0,
+                 enabled: bool = True) -> None:
+        # llama3 acertó más que llama3.1 en las pruebas del grupo; se puede cambiar con OLLAMA_MODEL.
+        self.model = model or os.environ.get("OLLAMA_MODEL", "llama3")
+        self.host = (host or os.environ.get("OLLAMA_HOST", "http://localhost:11434")).rstrip("/")
         self.timeout = timeout
+        self.enabled = enabled
+        self._available: Optional[bool] = None
 
     def is_available(self) -> bool:
+        if not self.enabled:
+            return False
+        if self._available is not None:
+            return self._available
+        self._available = self._probe()
+        return self._available
+
+    def _probe(self) -> bool:
         try:
             with urllib.request.urlopen(f"{self.host}/api/tags", timeout=2.0) as response:
-                return response.status == 200
-        except (urllib.error.URLError, OSError):
+                if response.status != 200:
+                    return False
+                names = [m.get("name", "") for m in json.loads(response.read().decode("utf-8")).get("models", [])]
+                return any(n == self.model or n.split(":")[0] == self.model for n in names)
+        except (urllib.error.URLError, OSError, ValueError):
             return False
 
     def infer_purpose(self, asset_name: str, context: Dict[str, Any]) -> Dict[str, Any]:
@@ -67,7 +83,7 @@ class OllamaReasoner:
             f"Contexto del servicio: {json.dumps(context, ensure_ascii=False)}\n"
             "Determina el propósito de negocio, la base legal y si el propósito es ambiguo."
         )
-        result = self._chat(user_prompt, PURPOSE_SCHEMA)
+        result = self._chat(user_prompt, PURPOSE_SCHEMA) if self.is_available() else None
         if result is None:
             return self._fallback(context)
         result.setdefault("confidence", 0.5)
@@ -85,6 +101,7 @@ class OllamaReasoner:
             ],
             "stream": False,
             "format": schema,
+            "options": {"temperature": 0},
         }).encode("utf-8")
         request = urllib.request.Request(
             f"{self.host}/api/chat",

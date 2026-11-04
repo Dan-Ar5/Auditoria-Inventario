@@ -49,7 +49,8 @@ def test_mock_backend_implements_four_tools(harness):
     assert backend.mcp_tool_inspect_schema(DB_URI, "public").ok
     assert backend.mcp_tool_read_vendor_registry().ok
     assert backend.mcp_tool_scan_pii_patterns([{"email": "a@b.com"}]).ok
-    assert backend.mcp_tool_emit_ropa_entry({"inventory_id": "X"}).ok
+    # Antes se aceptaba cualquier registro; ahora solo los generados por el propio agente.
+    assert not backend.mcp_tool_emit_ropa_entry({"inventory_id": "X"}).ok
 
 
 def test_detects_pii_on_usuarios(harness):

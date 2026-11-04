@@ -18,6 +18,8 @@ ROPA_COLUMNS = [
     "A.1.5.4_country",
     "dpa_on_file",
     "hitl_requires_signoff",
+    "observaciones",
+    "consentimiento",
     "scan_date",
 ]
 
@@ -49,6 +51,8 @@ def rows_from_records(records: Iterable[Dict[str, Any]]) -> List[Dict[str, Any]]
             "A.1.5.4_country": primary.get("country", "N/A"),
             "dpa_on_file": primary.get("dpa_on_file", None),
             "hitl_requires_signoff": record.get("hitl_trigger", {}).get("requires_dpo_signoff"),
+            "observaciones": "; ".join(f["codigo"] for f in record.get("findings", [])),
+            "consentimiento": (record.get("consent_check") or {}).get("estado", "N/A"),
             "scan_date": record.get("generated_at"),
         })
     return rows
@@ -80,8 +84,21 @@ def export_xlsx(records: Iterable[Dict[str, Any]], path: str | Path) -> Path:
     sheet = workbook.active
     sheet.title = "RoPA"
     sheet.append(ROPA_COLUMNS)
+    records = list(records)
     for row in rows_from_records(records):
         sheet.append([row[column] for column in ROPA_COLUMNS])
+    obs = workbook.create_sheet("Observaciones")
+    obs.append(["inventory_id", "asset_name", "codigo", "severidad", "control", "detalle", "accion"])
+    for record in records:
+        for f in record.get("findings", []):
+            obs.append([record.get("inventory_id"), record.get("asset_name"), f["codigo"], f["severidad"],
+                        f["control"], f["detalle"], f["accion"]])
+    tr = workbook.create_sheet("Transferencias")
+    tr.append(["inventory_id", "asset_name", "endpoint", "destino", "pais", "dpa_on_file", "contract_id"])
+    for record in records:
+        for t in record.get("third_party_transfers", []):
+            tr.append([record.get("inventory_id"), record.get("asset_name"), t["endpoint"], t["destination"],
+                       t["country"], t["dpa_on_file"], t.get("contract_id")])
     workbook.save(target)
     return target
 
@@ -121,6 +138,24 @@ def build_evidence_matrix(
                 "detail": f"{transfer['endpoint']} -> {transfer['destination']} ({transfer['country']}) DPA={transfer['dpa_on_file']}",
                 "reference": transfer.get("contract_id"),
             })
+    for record in records:
+        for f in record.get("findings", []):
+            evidence.append({
+                "asset_name": record.get("asset_name"),
+                "control": f["control"],
+                "evidence_type": f"Observación {f['severidad']}",
+                "detail": f"{f['codigo']}: {f['detalle']}",
+                "reference": record.get("inventory_id"),
+            })
+        check = record.get("consent_check") or {}
+        if check.get("disponible"):
+            evidence.append({
+                "asset_name": record.get("asset_name"),
+                "control": "A.1.2.4 / A.1.2.5",
+                "evidence_type": "Verificación de consentimiento (AGT-CONSENT-01)",
+                "detail": f"{check.get('estado')} sobre {check.get('evidencia')}",
+                "reference": check.get("audit_id"),
+            })
     for decision in decisions:
         evidence.append({
             "asset_name": decision.get("ticket"),
@@ -130,3 +165,23 @@ def build_evidence_matrix(
             "reference": decision.get("decided_at"),
         })
     return evidence
+
+
+def export_case(result: Dict[str, Any], out_dir: str | Path, call_log: Iterable[Any] = (),
+                decisions: Iterable[Dict[str, Any]] = ()) -> Dict[str, str]:
+    """Todos los entregables de un caso: RoPA (JSON/CSV/Excel), matriz de evidencias y resultado completo."""
+    folder = Path(out_dir)
+    folder.mkdir(parents=True, exist_ok=True)
+    case = result.get("case_id") or "caso"
+    records = result["assets"]
+    paths = {
+        "resultado": export_json([result], folder / f"resultado_{case}.json"),
+        "ropa_json": export_json(records, folder / f"ropa_{case}.json"),
+        "ropa_csv": export_csv(records, folder / f"ropa_{case}.csv"),
+        "matriz": export_json(build_evidence_matrix(records, call_log, decisions), folder / f"matriz_evidencias_{case}.json"),
+    }
+    try:
+        paths["ropa_xlsx"] = export_xlsx(records, folder / f"ropa_{case}.xlsx")
+    except RuntimeError:
+        pass
+    return {k: str(v) for k, v in paths.items()}

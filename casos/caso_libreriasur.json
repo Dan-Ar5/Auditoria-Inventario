@@ -1,0 +1,24 @@
+{
+  "id": "libreriasur",
+  "organizacion": "LibreríaSur E.I.R.L.",
+  "sector": "Comercio minorista",
+  "descripcion": "Caso de control: librería con su inventario al día, proveedores con DPA y un boletín con consentimiento válido.",
+  "db_uri": "postgresql://auditor@libreriasur.local:5432/tienda",
+  "esquema": "public",
+  "ropa_base": ["public.suscriptores_boletin", "public.pedidos_web"],
+  "tablas": {
+    "suscriptores_boletin": {
+      "columnas": {"id": "integer", "nombre": "varchar(120)", "correo": "varchar(160)", "acepta_boletin": "boolean", "fecha_consentimiento": "timestamp"},
+      "muestra": [{"nombre": "Ana Torres", "correo": "ana.torres@correo.pe", "acepta_boletin": "true", "fecha_consentimiento": "2026-07-14 09:30"}],
+      "servicio": {"purpose_declared": "Envío del boletín mensual de novedades", "base_legal": "Consentimiento", "purpose_source": "política de privacidad"},
+      "endpoints": ["https://api.sendgrid.com/v3/mail/send"],
+      "evidencia_consentimiento": "evidencias/libreriasur_boletin.txt"
+    },
+    "pedidos_web": {
+      "columnas": {"id": "integer", "nombre_cliente": "varchar(120)", "direccion_envio": "varchar(200)", "monto": "numeric(10,2)", "creado_en": "timestamp"},
+      "muestra": [{"nombre_cliente": "Ana Torres", "direccion_envio": "Av. Ejército 123, Arequipa", "monto": "75.00"}],
+      "servicio": {"purpose_declared": "Venta y despacho de pedidos en línea", "base_legal": "Ejecución de contrato", "purpose_source": "RoPA base"},
+      "endpoints": ["https://api.stripe.com/v1/charges"]
+    }
+  }
+}

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventario de Datos</title>
+<style>
+  :root {
+    --bg: #F2F4F3; --card: #FFFFFF; --ink: #1E2A3A; --text: #3B4657; --muted: #6E7887; --line: #E1E4E8; --soft: #F7F8F7;
+    --accent: #2D6AA3; --ok: #2F7A4D; --ok-bg: #E6F2EA; --bad: #B4501A; --bad-bg: #FBEBDF; --run: #2D6AA3; --run-bg: #E6EFF8;
+    --warn: #8A5A0B; --warn-bg: #FBF0D9; --na: #8A93A1; --na-bg: #EFF1F4; --hum: #66489C; --hum-bg: #EFE9F7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+  header { background: var(--ink); color: #F4F5F2; padding: 14px 28px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 19px; font-weight: 600; }
+  header .norm { color: #AEB9CB; font-size: 13px; }
+  .status { margin-left: auto; display: flex; gap: 18px; font-size: 13px; color: #CBD3DF; flex-wrap: wrap; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #8A93A1; vertical-align: 1px; }
+  .dot.on { background: #6CC08B; } .dot.warn { background: #E39A5C; }
+  main { max-width: 1260px; margin: 0 auto; padding: 22px 20px 48px; display: grid; gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+  h2 { margin: 0 0 14px; font-size: 16px; color: var(--ink); font-weight: 600; }
+  .top { display: grid; grid-template-columns: 330px 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 940px) { .top { grid-template-columns: 1fr; } }
+  select, textarea, input { width: 100%; font: inherit; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; background: var(--soft); }
+  textarea { min-height: 220px; resize: vertical; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; margin-top: 8px; }
+  button { font: inherit; border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer; font-weight: 600; }
+  .go { background: var(--accent); color: #fff; width: 100%; margin-top: 12px; font-size: 15.5px; padding: 11px; }
+  .go:disabled { background: #A9BCD0; cursor: wait; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 13px; user-select: none; }
+  details[open] summary { margin-bottom: 6px; }
+  .desc { font-size: 13.5px; color: var(--text); margin: 10px 0 8px; }
+  .tables { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .tag { font-family: Consolas, monospace; font-size: 12px; background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; color: var(--ink); }
+
+  .stage { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); }
+  .stage .lbl { font-weight: 600; color: var(--ink); min-width: 92px; }
+  .stage .val { color: var(--muted); font-size: 14px; }
+  .flow { height: 14px; margin-left: 26px; border-left: 2px solid var(--line); }
+  table.matrix { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .matrix th { font-size: 12.5px; font-weight: 600; color: var(--muted); text-align: center; padding: 9px 6px; background: var(--soft); border-bottom: 1px solid var(--line); }
+  .matrix th:first-child, .matrix td:first-child { text-align: left; padding-left: 14px; }
+  .matrix td { text-align: center; padding: 9px 6px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .matrix tr:last-child td { border-bottom: 0; }
+  .matrix td:first-child { font-weight: 600; color: var(--ink); white-space: nowrap; font-family: Consolas, monospace; font-size: 12.5px; }
+  .cell { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 26px; }
+  .ic { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex: none; }
+  .ic.wait { border: 2px solid var(--line); }
+  .ic.run { border: 2px solid var(--run); border-top-color: transparent; animation: spin .8s linear infinite; }
+  .ic.ok { background: var(--ok); color: #fff; } .ic.bad { background: var(--bad); color: #fff; } .ic.na { background: var(--na-bg); color: var(--na); }
+  .note { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); } .pill.bad { background: var(--bad-bg); color: var(--bad); }
+  .pill.na { background: var(--na-bg); color: #5E6876; } .pill.hum { background: var(--hum-bg); color: var(--hum); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .timer { margin-left: auto; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .log { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; font-size: 12.5px; }
+  .log li { padding: 4px 0; border-bottom: 1px solid #EFF1F3; }
+  .log b { color: var(--ink); font-weight: 600; }
+  .idle { color: var(--muted); padding: 18px 0 6px; text-align: center; }
+
+  .verdict { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 16px 18px; border-radius: 10px; }
+  .verdict.bad { background: var(--hum-bg); } .verdict.ok { background: var(--ok-bg); }
+  .verdict .big { font-size: 21px; font-weight: 700; color: var(--ink); }
+  .verdict .org { width: 100%; font-size: 13px; color: var(--muted); }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 14px; }
+  @media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+  .kpi b { display: block; font-size: 22px; color: var(--ink); line-height: 1.2; }
+  .kpi span { font-size: 12.5px; color: var(--muted); }
+  .kpi.alert b { color: var(--bad); }
+  .assets { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 16px; }
+  .asset { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .asset .hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .asset .hd b { color: var(--ink); font-size: 14px; font-family: Consolas, monospace; }
+  .asset .main { font-size: 13.5px; }
+  .asset .purpose { font-size: 13px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chips .pill { font-size: 11.5px; padding: 1px 8px; }
+  .asset details { font-size: 13px; } .asset details p { margin: 4px 0; }
+  .fix { margin-top: 18px; } .fix h3 { font-size: 14.5px; color: var(--ink); margin: 0 0 8px; }
+  .fix ol { margin: 0; padding-left: 20px; font-size: 14px; } .fix li { margin-bottom: 4px; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .refs { font-size: 12px; color: var(--muted); }
+  .link { background: none; color: var(--run); padding: 0; font-weight: 600; font-size: 13.5px; text-decoration: none; }
+  .link:hover { text-decoration: underline; }
+
+  .ticket { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .ticket:last-child { border-bottom: 0; }
+  .thead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .thead b { color: var(--ink); font-family: Consolas, monospace; }
+  .meta { font-size: 12.5px; color: var(--muted); }
+  .line2 { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .checks { list-style: none; margin: 8px 0 6px; padding: 0; display: grid; gap: 5px; }
+  .checks li { font-size: 13.5px; }
+  .checks .pill { font-size: 12px; margin-right: 4px; }
+  .help { margin: -6px 0 6px; font-size: 13px; color: var(--muted); }
+  .ticket .act { display: flex; gap: 8px; align-items: center; padding-top: 2px; }
+  .ticket input { width: 220px; padding: 7px 10px; font-size: 13px; }
+  @media (max-width: 760px) { .ticket { grid-template-columns: 1fr; } .ticket input { width: 100%; } }
+  .yes { background: var(--ok); color: #fff; } .no { background: var(--bad); color: #fff; }
+  .toast { position: fixed; right: 20px; bottom: 20px; background: var(--ink); color: #fff; padding: 11px 16px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Inventario de Datos Personales</h1>
+    <div class="norm">ISO/IEC 27701 · Ley N.° 29733 · RoPA</div>
+  </div>
+  <div class="status" id="status"></div>
+</header>
+
+<main>
+  <div class="top">
+    <section class="card">
+      <h2>Empresa a auditar</h2>
+      <select id="caso"></select>
+      <div class="desc" id="desc"></div>
+      <div class="tables" id="tablas"></div>
+      <details><summary>Ver o editar los datos del caso (JSON)</summary>
+        <textarea id="json" spellcheck="false"></textarea></details>
+      <button class="go" id="btn">Auditar</button>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <h2 style="margin:0">Progreso</h2><span class="timer" id="timer"></span>
+      </div>
+      <div class="stage"><span class="ic wait" id="esqIcon"></span><span class="lbl">Esquema</span><span class="val" id="esqVal">Leer tablas y columnas</span></div>
+      <div class="flow"></div>
+      <table class="matrix">
+        <thead><tr><th>Tabla</th><th>Datos personales</th><th>Finalidad</th><th>Envíos a terceros</th><th>Consentimiento</th><th>Verificación</th><th>Resultado</th></tr></thead>
+        <tbody id="matrix"><tr><td colspan="7" class="idle">Elige una empresa y pulsa Auditar.</td></tr></tbody>
+      </table>
+      <div class="flow"></div>
+      <div class="stage"><span class="ic wait" id="decIcon"></span><span class="lbl">Decisión</span><span class="val" id="decVal">Inscribir en el RoPA o enviar al DPO</span></div>
+      <details style="margin-top:14px"><summary>Registro técnico</summary><ul class="log" id="log"></ul></details>
+    </section>
+  </div>
+
+  <section class="card hidden" id="resultado">
+    <h2>Resultado</h2>
+    <div id="verdict"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="assets" id="assets"></div>
+    <div class="fix"><h3>Qué debe corregir la empresa</h3><ol id="fixTop"></ol>
+      <details id="fixMoreWrap"><summary id="fixMoreLbl"></summary><ol id="fixMore"></ol></details></div>
+    <div class="bar"><span class="refs" id="ids"></span>
+      <span style="display:flex;gap:16px"><a id="view" class="link" target="_blank" href="#">Ver informe (PDF)</a><a id="dl" class="link" href="#">Descargar PDF</a></span></div>
+  </section>
+
+  <section class="card">
+    <h2>Revisión del DPO</h2>
+    <div id="cola"></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const COLS = ["clasificacion", "proposito", "transferencias", "consentimiento", "guardas", "resultado"];
+const SENS = { "Crítica": "bad", "Alta": "warn", "Media": "na", "Baja": "na" };
+const TAGS = {
+  NO_CATALOGADA: "Actividad nueva", PROPOSITO_NO_DECLARADO: "Sin finalidad", SIN_DPA: "Sin DPA",
+  PROVEEDOR_NO_CATALOGADO: "Destino desconocido", CRITICO_NO_CATALOGADO: "Datos críticos", SENSIBLE_SIN_CONSENTIMIENTO: "Datos sensibles",
+  CVV_ALMACENADO: "CVV guardado", DATO_EN_CLARO: "Tarjeta en claro", DATO_EN_CAMPO_LIBRE: "Dato en campo libre",
+  CONSENTIMIENTO_NO_VALIDO: "Consentimiento no válido", CONSENTIMIENTO_SIN_EVIDENCIA: "Sin evidencia de consentimiento", MANIPULACION: "Posible manipulación",
+};
+let cells = {}, casos = [], t0 = 0, tick = null;
+
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3200); }
+function icon(node, state) { node.className = "ic " + state; node.textContent = { ok: "✓", bad: "!", na: "–" }[state] || ""; }
+const short = (t, n = 90) => (t || "").length > n ? t.slice(0, n - 1).trimEnd() + "…" : (t || "");
+
+function buildMatrix(tables) {
+  const body = $("#matrix"); body.textContent = ""; cells = {};
+  for (const t of tables) {
+    const tr = el("tr"); tr.append(el("td", null, t)); cells[t] = {};
+    for (const c of COLS) {
+      const td = el("td"); const wrap = el("span", "cell"); const ic = el("span", "ic wait"); const note = el("span", "note");
+      wrap.append(ic, note); td.append(wrap); tr.append(td); cells[t][c] = { ic, note };
+    }
+    body.append(tr);
+  }
+}
+function setCell(t, col, state, note) { const c = cells[t] && cells[t][col]; if (!c) return; icon(c.ic, state); c.note.textContent = note || ""; }
+
+function onEvent(ev) {
+  const li = el("li"); li.append(el("b", null, `${((performance.now() - t0) / 1000).toFixed(0)} s · `), document.createTextNode((ev.activo ? ev.activo + " · " : "") + ev.detalle));
+  $("#log").append(li);
+  const t = ev.activo, d = ev.datos || {}, st = ev.estado;
+  const state = st === "ok" ? "ok" : (st === "alerta" ? "bad" : (st === "omitido" ? "na" : "run"));
+  switch (ev.paso) {
+    case "esquema":
+      if (st === "inicio") { icon($("#esqIcon"), "run"); $("#esqVal").textContent = "Inspeccionando…"; }
+      else { icon($("#esqIcon"), state); $("#esqVal").textContent = ev.detalle; buildMatrix(d.tablas || []); }
+      break;
+    case "clasificacion":
+      setCell(t, "clasificacion", st === "inicio" ? "run" : (d.sensibilidad === "Crítica" ? "bad" : "ok"),
+              st === "inicio" ? "" : `${d.campos} · ${(d.sensibilidad || "").toLowerCase()}`);
+      break;
+    case "proposito":
+      setCell(t, "proposito", state, st === "ok" ? (d.base_legal || "") : (st === "alerta" ? (d.fuente === "ia" ? "IA propone" : "no declarada") : ""));
+      break;
+    case "transferencias":
+      setCell(t, "transferencias", state, st === "inicio" ? "" : (d.destinos ? (d.sin_dpa ? `${d.sin_dpa} sin DPA` : `${d.destinos} con DPA`) : "ninguno"));
+      break;
+    case "consentimiento":
+      setCell(t, "consentimiento", state, st === "ok" ? "conforme" : (st === "alerta" ? (/Sin evidencia/.test(ev.detalle) ? "sin evidencia" : "no conforme") : (st === "omitido" ? "no aplica" : "")));
+      break;
+    case "guardas":
+      setCell(t, "guardas", state, st === "alerta" ? `${(d.observaciones || []).length} obs.` : "");
+      break;
+    case "resultado":
+      setCell(t, "resultado", st === "ok" ? "ok" : "bad", st === "ok" ? "RoPA" : "al DPO");
+      break;
+    case "decision":
+      icon($("#decIcon"), st === "ok" ? "ok" : "bad"); $("#decVal").textContent = ev.detalle;
+      break;
+  }
+}
+
+function renderResult(r) {
+  $("#resultado").classList.remove("hidden");
+  const s = r.summary, v = $("#verdict"); v.textContent = "";
+  const clean = s.pendientes === 0;
+  v.className = "verdict " + (clean ? "ok" : "bad");
+  v.append(el("span", "big", clean ? "Inventario al día" : `${s.pendientes} de ${s.activos} actividades requieren al DPO`),
+           el("span", "pill " + (clean ? "ok" : "hum"), clean ? "Todo inscrito en el RoPA" : "Pendiente de revisión"));
+  v.append(el("div", "org", `${r.organization} · ${r.db.uri}`));
+  const kp = $("#kpis"); kp.textContent = "";
+  for (const [n, t, alert] of [[s.activos, "tablas auditadas"], [s.campos_pii, "campos personales"], [s.criticos, "campos críticos", s.criticos > 0],
+                                [s.transferencias, `envíos a terceros (${s.sin_dpa} sin DPA)`, s.sin_dpa > 0], [s.registrados, "inscritas en el RoPA"]]) {
+    const k = el("div", "kpi" + (alert ? " alert" : "")); k.append(el("b", null, String(n)), el("span", null, t)); kp.append(k);
+  }
+  const box = $("#assets"); box.textContent = "";
+  for (const a of r.assets) {
+    const c = a.audit_controls, card = el("div", "asset"), hd = el("div", "hd");
+    const reg = c["A.1.2.9_ropa_status"] === "REGISTRADO";
+    hd.append(el("b", null, a.source.table), el("span", "pill " + (reg ? "ok" : "hum"), reg ? "Inscrita" : "Al DPO"));
+    card.append(hd);
+    card.append(el("div", "purpose", `${c["A.1.2.2_purpose"]} · ${c["A.1.2.2_base_legal"]}`));
+    const chips = el("div", "chips");
+    for (const i of a.pii_detected.slice(0, 6)) chips.append(el("span", "pill " + (SENS[i.sensitivity] || "na"), i.field));
+    if (a.pii_detected.length > 6) chips.append(el("span", "pill na", `+${a.pii_detected.length - 6}`));
+    if (!a.pii_detected.length) chips.append(el("span", "pill na", "sin datos personales"));
+    card.append(chips);
+    card.append(el("div", "main", a.findings.length ? short(a.findings[0].detalle, 140) : "Sin observaciones: se inscribe en el RoPA."));
+    const more = el("details"); more.append(el("summary", null, "Ver detalle"));
+    const add = (label, text) => { if (!text) return; const p = el("p"); p.append(el("b", null, label + ": "), document.createTextNode(text)); more.append(p); };
+    for (const f of a.findings.slice(1)) add(TAGS[f.codigo] || f.codigo, f.detalle);
+    add("Envíos", a.third_party_transfers.map((t) => `${t.destination} (${t.country}, DPA: ${t.dpa_on_file ? "sí" : "no"})`).join("; "));
+    if (a.consent_check && a.consent_check.disponible) add("Consentimiento", `${a.consent_check.estado === "CONFORME" ? "Conforme" : "No conforme"} según el Supervisor de Consentimientos (${a.consent_check.audit_id})`);
+    if (a.llm_proposal && a.llm_proposal.usable) add("Propuesta de la IA", `${a.llm_proposal.purpose} (${a.llm_proposal.base_legal}); solo orientativa`);
+    add("Campos", a.pii_detected.map((i) => `${i.field} (${i.category})`).join(", "));
+    add("ID", a.inventory_id);
+    card.append(more); box.append(card);
+  }
+  const acts = r.corrective_actions || [];
+  $("#fixTop").textContent = ""; $("#fixMore").textContent = "";
+  for (const a of acts.slice(0, 3)) $("#fixTop").append(el("li", null, a));
+  if (!acts.length) $("#fixTop").append(el("li", null, "Ninguna."));
+  $("#fixMoreWrap").classList.toggle("hidden", acts.length <= 3);
+  $("#fixMoreLbl").textContent = `Ver las ${acts.length - 3} restantes`;
+  for (const a of acts.slice(3)) $("#fixMore").append(el("li", null, a));
+  $("#fixMore").start = 4;
+  $("#ids").textContent = r.audit_id;
+  $("#view").href = "/api/informe?id=" + encodeURIComponent(r.audit_id);
+  $("#dl").href = "/api/informe?descargar=1&id=" + encodeURIComponent(r.audit_id);
+  $("#resultado").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function cargarCola(items) {
+  if (!items) items = await (await fetch("/api/pendientes")).json();
+  const cola = $("#cola"); cola.textContent = "";
+  if (!items.length) { cola.append(el("div", "idle", "No hay actividades pendientes.")); return; }
+  cola.append(el("p", "help", "Aprobar: la actividad se inscribe en el RoPA tal como está. Rechazar: se devuelve al área dueña para que corrija lo observado."));
+  for (const it of items) {
+    const row = el("div", "ticket"), who = el("div");
+    const hora = new Date(it.creado).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" });
+    const head = el("div", "thead");
+    head.append(el("b", null, it.activo));
+    if (it.sensibilidad) head.append(el("span", "pill " + (SENS[it.sensibilidad] || "na"), "Sensibilidad " + it.sensibilidad.toLowerCase()));
+    head.append(el("span", "meta", `${it.organizacion} · ${hora} · ${it.ticket.slice(-6)}`));
+    who.append(head);
+    who.append(el("div", "line2", `${it.finalidad} · ${it.base_legal} · ${it.campos.length} campos personales`));
+    const list = el("ul", "checks");
+    for (const o of it.observaciones) { const li = el("li"); li.append(el("span", "pill " + (o.severidad === "Crítica" ? "bad" : "hum"), TAGS[o.codigo] || o.codigo), document.createTextNode(" " + short(o.detalle, 170))); list.append(li); }
+    who.append(list);
+    if (it.audit_id) { const link = el("a", "link", "Ver informe (PDF)"); link.href = "/api/informe?id=" + encodeURIComponent(it.audit_id); link.target = "_blank"; who.append(link); }
+    const act = el("div", "act"), note = el("input"); note.placeholder = "Nota (opcional)";
+    const yes = el("button", "yes", "Aprobar"), no = el("button", "no", "Rechazar");
+    yes.onclick = () => decidir(it.ticket, "aprobar", note.value); no.onclick = () => decidir(it.ticket, "rechazar", note.value);
+    act.append(note, yes, no); row.append(who, act); cola.append(row);
+  }
+}
+
+async function decidir(ticket, accion, nota) {
+  const res = await fetch("/api/decidir", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ticket, accion, nota, dpo: "dpo@grupo-c" }) });
+  const data = await res.json();
+  if (!res.ok) { toast(data.error || "No se pudo registrar la decisión."); return; }
+  toast(accion === "aprobar" ? "Actividad aprobada e inscrita" : "Actividad devuelta al área dueña");
+  cargarCola(data.pendientes); cargarEstado();
+}
+
+async function cargarEstado() {
+  const s = await (await fetch("/api/estado")).json();
+  const st = $("#status"); st.textContent = "";
+  const item = (on, text, cls) => { const span = el("span"); span.append(el("span", "dot" + (cls || (on ? " on" : ""))), document.createTextNode(text)); st.append(span); };
+  item(!!s.llm, s.llm ? `IA: ${s.llm}` : "IA: desactivada");
+  item(!!s.consentimiento, s.consentimiento ? "Consentimientos: conectado" : "Consentimientos: no disponible");
+  item(false, `${s.pendientes} pendiente${s.pendientes === 1 ? "" : "s"} del DPO`, s.pendientes > 0 ? " warn" : "");
+}
+
+function mostrarCaso() {
+  const c = casos.find((x) => x.archivo === $("#caso").value); if (!c) return;
+  $("#desc").textContent = c.descripcion; $("#json").value = c.json;
+  const tb = $("#tablas"); tb.textContent = "";
+  try { for (const t of Object.keys(JSON.parse(c.json).tablas)) tb.append(el("span", "tag", t)); } catch (e) { /* JSON editado */ }
+}
+
+async function auditar() {
+  const json = $("#json").value.trim();
+  if (!json) { toast("Elige una empresa"); return; }
+  const btn = $("#btn"); btn.disabled = true; btn.textContent = "Auditando…";
+  $("#matrix").textContent = ""; $("#log").textContent = ""; $("#resultado").classList.add("hidden");
+  icon($("#esqIcon"), "wait"); icon($("#decIcon"), "wait"); $("#decVal").textContent = "Inscribir en el RoPA o enviar al DPO";
+  t0 = performance.now(); clearInterval(tick);
+  tick = setInterval(() => { $("#timer").textContent = `${Math.round((performance.now() - t0) / 1000)} s`; }, 500);
+  try {
+    const res = await fetch("/api/auditar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ json }) });
+    if (!res.ok) { toast((await res.json()).error || "Error al auditar"); return; }
+    const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i; while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!line) continue;
+        const msg = JSON.parse(line);
+        if (msg.tipo === "evento") onEvent(msg);
+        else if (msg.tipo === "resultado") { renderResult(msg.registro); cargarCola(); cargarEstado(); }
+        else if (msg.tipo === "error") toast(msg.mensaje);
+      }
+    }
+  } catch (e) { toast("Se perdió la conexión con el panel"); }
+  finally { clearInterval(tick); btn.disabled = false; btn.textContent = "Auditar"; }
+}
+
+async function init() {
+  try {
+    casos = await (await fetch("/api/casos")).json();
+    for (const c of casos) { const o = el("option", null, c.organizacion); o.value = c.archivo; $("#caso").append(o); }
+    $("#caso").onchange = mostrarCaso;
+    const def = casos.find((c) => c.id === "tiendaandina") || casos[0];
+    if (def) { $("#caso").value = def.archivo; mostrarCaso(); }
+    await cargarEstado(); await cargarCola();
+  } catch (e) { toast("No se pudo conectar con el agente"); }
+  $("#btn").onclick = auditar;
+  const auto = new URLSearchParams(location.search).get("auditar");
+  const target = auto && casos.find((c) => c.id === auto || c.archivo === auto);
+  if (target) { $("#caso").value = target.archivo; mostrarCaso(); auditar(); }
+}
+init();
+</script>
+</body>
+</html>

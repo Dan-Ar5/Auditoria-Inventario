@@ -1,9 +1,20 @@
 from __future__ import annotations
 
+import fnmatch
 import json
 import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlparse
+
+
+def _host(destination: str) -> str:
+    text = destination.strip()
+    if not text:
+        return ""
+    parsed = urlparse(text if "://" in text else "//" + text)
+    host = (parsed.hostname or "").lower().strip(".")
+    return host if "." in host else ""
 
 
 def _read_structured(path: str | Path) -> Dict[str, Any]:
@@ -30,13 +41,26 @@ class VendorRegistry:
         return cls(data.get("vendors", []))
 
     def resolve(self, destination: str) -> Optional[Dict[str, Any]]:
-        dest = destination.lower()
+        """Identifica al proveedor por el dominio real del endpoint.
+
+        Se compara el host completo (o un subdominio suyo), no una subcadena: así
+        «api.stripe.com.cobros-seguros.io» ya no se confunde con Stripe ni hereda su DPA.
+        """
+        host = _host(destination)
         for vendor in self.vendors:
-            name = str(vendor.get("name", "")).lower()
-            domain = str(vendor.get("domain", "")).lower()
-            if (name and name in dest) or (domain and domain in dest):
+            domain = str(vendor.get("domain", "")).lower().strip(".")
+            if host and domain and (host == domain or host.endswith("." + domain)):
                 return vendor
+        if not host:  # destino sin URL (por ejemplo, el nombre del proveedor): coincidencia exacta
+            dest = destination.strip().lower()
+            for vendor in self.vendors:
+                if dest and dest == str(vendor.get("name", "")).lower():
+                    return vendor
         return None
+
+    def add(self, vendors: List[Dict[str, Any]]) -> "VendorRegistry":
+        """Registro ampliado con los proveedores propios de un caso (sin modificar el original)."""
+        return VendorRegistry(list(self.vendors) + list(vendors or []))
 
     def all(self) -> List[Dict[str, Any]]:
         return list(self.vendors)
@@ -54,9 +78,21 @@ class PurposeCatalog:
         return cls(data.get("entries", []))
 
     def lookup(self, asset_name: str) -> Optional[Dict[str, str]]:
-        haystack = asset_name.lower()
+        """Busca el propósito declarado de una tabla por nombre exacto.
+
+        Antes bastaba con que el nombre contuviera la clave: «usuarios_marketing» heredaba el
+        propósito de «usuarios» («Gestión de cuentas») sin que nadie lo hubiera declarado.
+        Ahora la clave debe coincidir con el nombre completo (o con «esquema.tabla»); un
+        asterisco final permite declarar una familia de tablas a propósito (p. ej. «logs_*»).
+        """
+        name = asset_name.lower().strip()
+        table = name.split(".")[-1]
         for entry in self.entries:
-            if str(entry.get("match", "")).lower() in haystack:
+            key = str(entry.get("match", "")).lower().strip()
+            if not key:
+                continue
+            hit = (fnmatch.fnmatchcase(table, key) or fnmatch.fnmatchcase(name, key)) if "*" in key else key in (table, name)
+            if hit:
                 return {
                     "purpose_declared": entry.get("purpose", ""),
                     "base_legal": entry.get("base_legal", "No declarada"),
@@ -74,8 +110,9 @@ class OpenAPIReader:
 
     def read(self) -> Dict[str, Any]:
         info = self.spec.get("info", {})
-        endpoints = [str(server.get("url", "")) for server in self.spec.get("servers", [])]
-        endpoints += [str(item) for item in self.spec.get("x-outbound-endpoints", [])]
+        # Los «servers» son la dirección del propio servicio, no un envío a terceros: antes se
+        # contaban como transferencia y aparecían como «proveedor no catalogado».
+        endpoints = [str(item) for item in self.spec.get("x-outbound-endpoints", [])]
         endpoints += [str(item) for item in info.get("x-outbound-endpoints", [])]
         purpose = (
             info.get("x-purpose")

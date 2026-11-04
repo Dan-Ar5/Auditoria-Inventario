@@ -1,0 +1,15 @@
+Empresa: Banco Andino S.A. (caso ficticio)
+Alcance: pantalla de enrolamiento biométrico de la aplicación móvil del banco.
+
+Pantalla "Ingresa más rápido":
+- Texto mostrado: "Al continuar, usaremos tu huella y tu rostro para que ingreses a la app."
+- Único botón: "Continuar". No hay casilla para aceptar o rechazar el uso de los datos biométricos.
+- El enrolamiento se activa por defecto al actualizar la aplicación.
+
+Política de privacidad de la app:
+- Finalidad declarada: "seguridad y mejora de nuestros servicios".
+- No se indica cuánto tiempo se conservan las plantillas de huella y rostro ni con quién se comparten.
+- No se explica cómo desactivar el ingreso biométrico ni cómo retirar el consentimiento.
+
+Registros operativos:
+- No existe constancia escrita ni registro de la fecha en que cada cliente aceptó el uso de sus datos biométricos.

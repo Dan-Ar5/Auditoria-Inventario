@@ -1,69 +1,129 @@
 # AGT-DATA-INV-01 — Agente de Inventario de Datos (Auditoría de Sistemas)
 
-Agente de auditoría de privacidad que descubre PII, la clasifica, mapea transferencias a
-terceros y genera el Registro de Actividades de Tratamiento (RoPA) con punto de control
-humano (HITL/DPO).
+Agente de auditoría de privacidad que **descubre datos personales**, los clasifica, verifica su
+**finalidad y base legal**, revisa los **envíos a terceros** y genera el **Registro de Actividades de
+Tratamiento (RoPA)**. Todo lo que no puede inscribir con seguridad lo envía al **DPO** para que lo
+apruebe o lo rechace (HITL).
 
-Controles cubiertos: **A.1.2.2** (propósito), **A.1.2.9** (RoPA), **A.1.5.4** (transferencias).
+Grupo C · Auditoría de Sistemas · UNSA. Basado en el agente original de Daniel
+([agent-inventory-data-AS](https://github.com/Daniel580-U/agent-inventory-data-AS)), que conserva su
+historial en este repositorio.
 
-## Estructura
+| Control ISO/IEC 27701:2025 | Qué revisa el agente |
+| --- | --- |
+| A.1.2.2 | Finalidad y base legal de cada actividad |
+| A.1.2.9 | Registro de actividades de tratamiento (RoPA) |
+| A.1.5.4 | Transferencias a terceros y acuerdos de tratamiento (DPA) |
+| A.1.2.4 / A.1.2.5 | Consentimiento, verificado por el **Supervisor de Consentimientos** (AGT-CONSENT-01) |
 
-```
-Agente/
-├── agente/
-│   ├── agent.py           # DataInventoryAgent (orquestación y RoPA)
-│   ├── backends.py        # MockMCPBackend + PostgresMCPBackend (information_schema)
-│   ├── classification.py  # Motor PII (taxonomía + regex)
-│   ├── config_readers.py  # VendorRegistry, PurposeCatalog, OpenAPIReader, EnvReader
-│   ├── exporters.py       # CSV / Excel / JSON + matriz de evidencias
-│   ├── hitl.py            # Cola persistente DPO + log de gobernanza
-│   ├── reasoner.py        # OllamaReasoner + ciclo OllamaReAct
-│   └── models.py
-├── config/
-│   ├── pii_rules.json
-│   ├── purpose_catalog.json
-│   ├── vendors.yaml
-│   └── billing-service.yaml
-├── tests/test_agent.py
-├── mcp_server.py          # MCP Server real (stdio) con las 4 tools
-├── run_demo.py            # Demo end-to-end
-└── requirements.txt
-```
+## Cómo funciona
+
+Por cada tabla de la base de datos auditada:
+
+1. **Esquema y clasificación**: lee columnas y tipos (`information_schema`) y clasifica cada columna por
+   palabras completas de su nombre; valida con muestras (correo, DNI, tarjeta con dígito de control, IP…).
+2. **Finalidad**: usa la finalidad declarada por la empresa. Si nadie la declaró, **Llama 3** propone una,
+   pero esa propuesta siempre la confirma el DPO.
+3. **Envíos a terceros**: cruza el dominio real de cada destino con el registro de proveedores y su DPA.
+4. **Consentimiento**: si la base legal es el consentimiento, pide al Supervisor de Consentimientos que
+   revise el formulario y la política de privacidad.
+5. **Verificación**: busca instrucciones ocultas, tarjetas en claro, CVV guardado, datos en campos libres.
+6. **Resultado**: sin observaciones → se inscribe en el RoPA; con cualquier observación → cola del DPO.
 
 ## Instalación
 
 ```bash
 python -m venv .venv
-.venv\Scripts\activate
+.venv\Scripts\activate          # Windows  (Linux/Mac: source .venv/bin/activate)
 pip install -r requirements.txt
 ```
 
-El núcleo (`agente/`) solo usa la librería estándar; las dependencias se necesitan para
-MCP real, PostgreSQL, YAML, Excel y pruebas.
+Opcional: [Ollama](https://ollama.com) con `ollama pull llama3` para las propuestas de la IA.
 
-## Ejecución de la demo
+### Conexión con el Supervisor de Consentimientos (opcional)
 
-```bash
-python run_demo.py
+Clona el proyecto de consentimientos **al lado** de este (carpetas hermanas):
+
+```
+Escritorio/
+├── Auditoria/               # https://github.com/Dan-Ar5/Auditoria  (AGT-CONSENT-01)
+└── Auditoria-Inventario/    # este proyecto
 ```
 
-Genera en `out/`:
+o indica su ruta con `set CONSENT_AGENT_DIR=C:\ruta\Auditoria`. El inventario lo usa **sin modificarlo**,
+con su propio entorno de Python, y escribe los resultados en `out/consentimiento/`. Si no está, el
+inventario funciona igual y marca el consentimiento como «no verificado».
 
-- `ropa_draft.json` / `ropa_draft.csv` / `ropa_draft.xlsx` — inventario RoPA.
-- `matriz_evidencias.json` — log de `information_schema` + clasificaciones + transferencias + decisiones DPO.
-- `pending_reviews.json` — cola HITL para el DPO.
-- `ropa_final.json` y `governance_log.json` — consolidado tras aprobación.
-
-## MCP Server
+## Uso
 
 ```bash
-python mcp_server.py
+python dashboard.py                 # panel web en http://127.0.0.1:8766
+python run_demo.py                  # audita todos los casos y genera los entregables en out/
+python validar_casos.py             # comprueba los 6 casos (6/6 esperado)
+pytest -q                           # pruebas automáticas
+python mcp_server.py                # servidor MCP (stdio) para OpenCode u otros agentes
 ```
 
-Expone por stdio las 4 herramientas: `mcp_tool_inspect_schema`, `mcp_tool_scan_pii_patterns`,
-`mcp_tool_read_vendor_registry`, `mcp_tool_emit_ropa_entry`.
+Opciones del panel: `--sin-llm`, `--sin-consentimiento`, `--conservar` (mantiene la cola del DPO),
+`--puerto 8766`. Con `?auditar=tiendaandina` en la URL se audita ese caso al abrir.
 
-Modo real PostgreSQL:
+### Panel web
+
+- **Empresa a auditar**: elige un caso; se puede ver o editar su JSON antes de auditar.
+- **Progreso**: una fila por tabla y una columna por paso (datos personales, finalidad, envíos a
+  terceros, consentimiento, verificación, resultado).
+- **Resultado**: tablas inscritas y pendientes, campos críticos, envíos sin DPA y las medidas a corregir.
+- **Informe (PDF)**: RoPA con detalle por tabla, observaciones, medidas y firma del DPO.
+- **Revisión del DPO**: cada actividad pendiente con lo que hay que verificar, y los botones Aprobar o
+  Rechazar.
+
+## Casos de prueba (`casos/`)
+
+Los datos se cargan **a mano**: cada empresa es un JSON con sus tablas, columnas, muestras, servicios,
+destinos y la evidencia de consentimiento (`casos/evidencias/`).
+
+| Caso | Qué prueba | Resultado esperado |
+| --- | --- | --- |
+| TiendaAndina S.A.C. | El caso del TIF; consentimiento no válido y envío a Analytics Global sin DPA | 2 inscritas, 2 al DPO |
+| Banco Andino S.A. | Contrato y obligación legal; biometría con consentimiento deficiente | 2 inscritas, 1 al DPO |
+| LibreríaSur E.I.R.L. | Caso de control: todo en orden | 2 inscritas, 0 al DPO |
+| Clínica VidaSur S.A.C. | Datos de salud sin finalidad declarada; laboratorio no registrado | 1 inscrita, 2 al DPO |
+| ClubFit S.A.C. | Datos manipulados: instrucción oculta, proveedor suplantado, tarjeta en claro, CVV | 0 inscritas, 3 al DPO |
+| Empresa CRM | La demo original de Daniel | 1 inscrita, 4 al DPO |
+
+## Mejoras sobre la primera versión
+
+Fallas encontradas al revisar el agente original, cada una con su prueba en
+`tests/test_safety_regressions.py`:
+
+1. **Falsos positivos**: `user_agent` se clasificaba como edad («age») y `company` como tarjeta («pan»).
+   Ahora se comparan palabras completas.
+2. **Proveedor suplantado**: `api.stripe.com.cobros-seguros.io` se tomaba por Stripe y heredaba su DPA.
+   Ahora se compara el dominio real.
+3. **Catálogo por subcadena**: `usuarios_marketing` heredaba la finalidad de `usuarios`. Ahora el nombre
+   debe coincidir.
+4. **IDs repetidos**: `transacciones` y `transacciones_2025` recibían el mismo ID de inventario.
+5. **Bitácora duplicada**: `consolidate()` volvía a añadir los aprobados; los tickets podían repetirse.
+6. **Registro sin control**: la herramienta MCP inscribía en el RoPA cualquier JSON. Ahora solo acepta
+   lo generado por el agente, sin cambios y sin observaciones.
+7. **Datos críticos ocultos**: tarjetas en claro en una columna `*_hash` y CVV guardado pasaban sin aviso.
+8. **IA sin control**: el LLM reemplazaba la finalidad declarada; ahora solo propone cuando falta, y las
+   instrucciones ocultas en los datos se detectan y no se le envían.
+9. **OpenAPI**: la dirección del propio servicio se contaba como envío a un tercero.
+
+## Entregables (`out/`)
+
+- `out/<caso>/ropa_<caso>.json` / `.csv` / `.xlsx` (hojas RoPA, Observaciones y Transferencias).
+- `out/<caso>/matriz_evidencias_<caso>.json` — esquema, clasificación, envíos, observaciones, consentimiento y decisiones.
+- `out/<caso>/inventario_<caso>.pdf` — informe para el DPO.
+- `out/pending_reviews.json` — cola del DPO; `out/ropa_final.json` y `out/governance_log.json` tras aprobar.
+
+## Servidor MCP
+
+Herramientas: `mcp_tool_inspect_schema`, `mcp_tool_scan_pii_patterns`, `mcp_tool_read_vendor_registry`,
+`mcp_tool_emit_ropa_entry`, `mcp_tool_list_cases`, `mcp_tool_audit_case`, `mcp_tool_check_consent`.
+
+PostgreSQL real:
 
 ```bash
 set MCP_BACKEND_MODE=postgres
@@ -71,18 +131,25 @@ set AUDIT_DB_URI=postgresql://usuario:clave@host:5432/crm
 python mcp_server.py
 ```
 
-## LLM local (opcional)
+## Estructura
 
-Con Ollama en marcha, el agente infiere propósito/base legal y puede ejecutar el ciclo ReAct.
-Sin Ollama, usa un fallback determinista basado en `config/purpose_catalog.json`.
-
-```bash
-ollama serve
-ollama pull llama3.1
 ```
-
-## Pruebas
-
-```bash
-pytest -q
+agente/
+├── agent.py           # DataInventoryAgent: flujo por tabla y por caso, eventos para el panel
+├── classification.py  # motor PII (palabras completas + valores con dígito de control)
+├── config_readers.py  # proveedores (dominio exacto), catálogo de finalidades, OpenAPI, entorno
+├── guards.py          # instrucciones ocultas y validación de la propuesta del LLM
+├── consent_bridge.py  # conexión con el Supervisor de Consentimientos (sin modificarlo)
+├── cases.py           # carga de casos/*.json
+├── backends.py        # MCP simulado y PostgreSQL; emisión protegida
+├── hitl.py            # cola del DPO y bitácora de gobernanza
+├── exporters.py       # JSON / CSV / Excel / matriz de evidencias
+├── report_pdf.py      # informe PDF
+└── reasoner.py        # Llama 3 en Ollama (solo propuestas) y ciclo ReAct
+casos/                 # 6 empresas + evidencias de consentimiento
+config/                # taxonomía PII, catálogo, proveedores, OpenAPI de ejemplo
+panel/index.html       # panel web
+dashboard.py, run_demo.py, validar_casos.py, mcp_server.py
+.opencode/             # agente y skill para OpenCode
+docs/                  # TIF, presentación e informe de ejemplo (PDF)
 ```

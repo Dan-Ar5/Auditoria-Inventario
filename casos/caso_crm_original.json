@@ -1,0 +1,39 @@
+{
+  "id": "crm",
+  "organizacion": "Empresa CRM (demo original de Daniel)",
+  "sector": "Servicios",
+  "descripcion": "La base de datos de ejemplo de la primera versión del agente: usuarios, transacciones, facturación, accesos y perfiles biométricos.",
+  "db_uri": "postgresql://audit@localhost:5432/crm",
+  "esquema": "public",
+  "ropa_base": ["public.logs_acceso"],
+  "catalogo_archivo": "../config/purpose_catalog.json",
+  "tablas": {
+    "usuarios": {
+      "columnas": {"id": "integer", "nombre": "character varying(120)", "email": "character varying(160)", "dni": "character varying(8)", "telefono": "character varying(20)", "password_hash": "character varying(128)"},
+      "muestra": [
+        {"nombre": "Juan Perez", "email": "juan.perez@empresa.com", "dni": "12345678", "telefono": "987654321"},
+        {"nombre": "Ana Gomez", "email": "ana@empresa.com", "dni": "87654321", "telefono": "912345678"}
+      ]
+    },
+    "transacciones": {
+      "columnas": {"id": "bigint", "usuario_id": "integer", "num_tarjeta": "character varying(16)", "cvv": "character varying(4)", "monto": "numeric(12,2)", "moneda": "character varying(3)", "created_at": "timestamp"},
+      "muestra": [
+        {"num_tarjeta": "4111111111111111", "cvv": "123", "monto": "150.00"},
+        {"num_tarjeta": "5500000000000004", "cvv": "456", "monto": "89.90"}
+      ],
+      "servicio": {"openapi": "../config/billing-service.yaml"}
+    },
+    "logs_acceso": {
+      "columnas": {"id": "bigint", "username": "character varying(60)", "ip_origen": "inet", "user_agent": "text"},
+      "muestra": [{"username": "admin", "ip_origen": "192.168.1.10"}]
+    },
+    "datos_facturacion": {
+      "columnas": {"id": "integer", "dni": "character varying(8)", "nombres": "character varying(120)", "correo_corp": "character varying(160)", "num_tarjeta_hash": "character varying(64)", "saldo_pendiente": "numeric(12,2)"},
+      "muestra": [{"dni": "12345678", "correo_corp": "juan.perez@empresa.com", "num_tarjeta_hash": "4111111111111111"}]
+    },
+    "perfiles_biometricos": {
+      "columnas": {"id": "uuid", "usuario_id": "integer", "huella_template": "bytea", "rostro_embedding": "bytea"},
+      "muestra": []
+    }
+  }
+}

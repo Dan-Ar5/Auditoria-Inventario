@@ -1,0 +1,39 @@
+{
+  "id": "tiendaandina",
+  "organizacion": "TiendaAndina S.A.C.",
+  "sector": "Comercio electrónico",
+  "descripcion": "Tienda en línea del caso del TIF. Base de datos de ventas con clientes, suscriptores de promociones, pedidos y registros de navegación.",
+  "db_uri": "postgresql://auditor@tiendaandina.local:5432/ventas",
+  "esquema": "public",
+  "ropa_base": ["public.pedidos", "public.logs_web"],
+  "tablas": {
+    "clientes": {
+      "columnas": {"id": "integer", "nombre": "varchar(120)", "correo": "varchar(160)", "telefono": "varchar(20)", "fecha_nacimiento": "date", "direccion": "varchar(200)"},
+      "muestra": [
+        {"nombre": "Lucía Quispe", "correo": "lucia.quispe@correo.pe", "telefono": "987654321", "fecha_nacimiento": "1998-04-12", "direccion": "Av. Ejército 410, Arequipa"},
+        {"nombre": "Marco Flores", "correo": "mflores@correo.pe", "telefono": "912345678", "fecha_nacimiento": "1990-11-02", "direccion": "Calle Mercaderes 120, Arequipa"}
+      ],
+      "servicio": {"purpose_declared": "Gestión de clientes y envío de promociones", "base_legal": "Consentimiento", "purpose_source": "política de privacidad"},
+      "endpoints": ["https://api.sendgrid.com/v3/mail/send"],
+      "evidencia_consentimiento": "evidencias/tiendaandina_formulario.txt"
+    },
+    "suscriptores_promociones": {
+      "columnas": {"id": "integer", "correo": "varchar(160)", "acepta_promociones": "boolean", "fecha_alta": "timestamp"},
+      "muestra": [{"correo": "lucia.quispe@correo.pe", "acepta_promociones": "true", "fecha_alta": "2026-08-01 10:15"}],
+      "servicio": {"purpose_declared": "Envío de promociones y medición de campañas", "base_legal": "Consentimiento", "purpose_source": "política de privacidad"},
+      "endpoints": ["https://track.analytics-global.io/collect"],
+      "evidencia_consentimiento": "evidencias/tiendaandina_formulario.txt"
+    },
+    "pedidos": {
+      "columnas": {"id": "bigint", "cliente_id": "integer", "direccion_envio": "varchar(200)", "monto": "numeric(10,2)", "id_pago_pasarela": "varchar(40)", "creado_en": "timestamp"},
+      "muestra": [{"direccion_envio": "Av. Ejército 410, Arequipa", "monto": "189.90", "id_pago_pasarela": "ch_3PqX81"}],
+      "servicio": {"purpose_declared": "Gestión de pedidos, pagos y entregas", "base_legal": "Ejecución de contrato", "purpose_source": "RoPA base"},
+      "endpoints": ["https://api.stripe.com/v1/charges"]
+    },
+    "logs_web": {
+      "columnas": {"id": "bigint", "ip_origen": "inet", "user_agent": "text", "pagina_visitada": "varchar(200)", "creado_en": "timestamp"},
+      "muestra": [{"ip_origen": "190.43.12.8", "user_agent": "Mozilla/5.0 (Android 14)", "pagina_visitada": "/ofertas"}],
+      "servicio": {"purpose_declared": "Seguridad del sitio y prevención de fraude", "base_legal": "Interés legítimo", "purpose_source": "RoPA base"}
+    }
+  }
+}

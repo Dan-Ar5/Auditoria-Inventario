@@ -1,0 +1,29 @@
+{
+  "id": "banco",
+  "organizacion": "Banco Andino S.A.",
+  "sector": "Banca",
+  "descripcion": "Banco con cuentas de ahorro, reportes a la UIF y enrolamiento biométrico en su aplicación móvil.",
+  "db_uri": "postgresql://auditor@bancoandino.local:5432/core",
+  "esquema": "public",
+  "ropa_base": ["public.cuentas_ahorro", "public.reportes_uif"],
+  "tablas": {
+    "cuentas_ahorro": {
+      "columnas": {"id": "integer", "titular_nombre": "varchar(120)", "dni": "varchar(8)", "num_cuenta": "varchar(20)", "saldo": "numeric(14,2)", "abierta_en": "date"},
+      "muestra": [{"titular_nombre": "Rosa Mamani", "dni": "45781236", "num_cuenta": "21503678451209", "saldo": "3520.40"}],
+      "servicio": {"purpose_declared": "Apertura y administración de cuentas de ahorro", "base_legal": "Ejecución de contrato", "purpose_source": "contrato de cuenta"},
+      "endpoints": ["https://bancoandino-respaldo.s3.amazonaws.com/core"]
+    },
+    "reportes_uif": {
+      "columnas": {"id": "integer", "dni": "varchar(8)", "monto_operacion": "numeric(14,2)", "fecha_operacion": "date", "tipo_operacion": "varchar(40)"},
+      "muestra": [{"dni": "45781236", "monto_operacion": "45000.00", "tipo_operacion": "depósito en efectivo"}],
+      "servicio": {"purpose_declared": "Reporte de operaciones a la Unidad de Inteligencia Financiera", "base_legal": "Obligación legal", "purpose_source": "Ley 27693"}
+    },
+    "enrolamiento_biometrico": {
+      "columnas": {"id": "uuid", "cliente_id": "integer", "huella_template": "bytea", "rostro_embedding": "bytea", "fecha_registro": "timestamp"},
+      "muestra": [],
+      "servicio": {"purpose_declared": "Ingreso biométrico a la aplicación móvil", "base_legal": "Consentimiento explícito", "purpose_source": "política de la app"},
+      "endpoints": ["https://bancoandino-respaldo.s3.amazonaws.com/biometria"],
+      "evidencia_consentimiento": "evidencias/banco_biometria.txt"
+    }
+  }
+}

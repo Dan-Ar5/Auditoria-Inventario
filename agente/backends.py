@@ -1,11 +1,17 @@
 from __future__ import annotations
 
+import hashlib
+import json
 from typing import Any, Dict, Iterable, List, Optional
 
 from .classification import PIIEngine
 from .config_readers import VendorRegistry
 from .hitl import GovernanceLog
 from .models import MCPResponse
+
+
+def _fingerprint(record: Dict[str, Any]) -> str:
+    return hashlib.sha256(json.dumps(record, sort_keys=True, ensure_ascii=False, default=str).encode("utf-8")).hexdigest()
 
 SQL_INSPECT_SCHEMA = """
 SELECT table_schema, table_name, column_name, data_type
@@ -73,6 +79,7 @@ class MockMCPBackend:
         self.governance_log = governance_log or GovernanceLog()
         self.pii_engine = pii_engine or PIIEngine()
         self.call_log: List[MCPResponse] = []
+        self._staged: Dict[str, str] = {}
 
     def mcp_tool_inspect_schema(self, db_uri: str, target_schema: str) -> MCPResponse:
         catalog = self.schema_catalog.get(target_schema)
@@ -87,8 +94,30 @@ class MockMCPBackend:
     def mcp_tool_read_vendor_registry(self) -> MCPResponse:
         return self._logged(MCPResponse("mcp_tool_read_vendor_registry", True, self.vendor_registry.all()))
 
+    def stage_record(self, record: Dict[str, Any]) -> None:
+        """El agente marca como emitible un registro que generó él mismo y que no requiere al DPO."""
+        self._staged[record["inventory_id"]] = _fingerprint(record)
+
     def mcp_tool_emit_ropa_entry(self, activity_record: Dict[str, Any]) -> MCPResponse:
-        self.governance_log.append(activity_record)
+        """Envía al RoPA un registro generado por el propio flujo.
+
+        Antes aceptaba cualquier JSON: un cliente MCP podía inscribir una actividad inventada (o una
+        que el agente había mandado al DPO) sin aprobación humana. Ahora solo se emite lo que el
+        agente preparó, sin cambios y sin alertas pendientes.
+        """
+        record = activity_record or {}
+        inventory_id = str(record.get("inventory_id") or "")
+        staged = self._staged.get(inventory_id)
+        if staged is None or staged != _fingerprint(record):
+            return self._logged(MCPResponse("mcp_tool_emit_ropa_entry", False, None,
+                                            "Registro rechazado: solo se emiten actividades generadas por el agente y sin modificar."))
+        if record.get("hitl_trigger", {}).get("requires_dpo_signoff"):
+            return self._logged(MCPResponse("mcp_tool_emit_ropa_entry", False, None,
+                                            "Registro rechazado: la actividad requiere aprobación del DPO."))
+        if self.governance_log.contains(inventory_id, record.get("generated_at")):
+            return self._logged(MCPResponse("mcp_tool_emit_ropa_entry", True, {"stored": False, "duplicate": True,
+                                                                                 "log_size": len(self.governance_log.entries)}))
+        self.governance_log.append(record)
         return self._logged(MCPResponse("mcp_tool_emit_ropa_entry", True, {"stored": True, "log_size": len(self.governance_log.entries)}))
 
     def resolve_vendor(self, destination: str) -> Optional[Dict[str, Any]]:

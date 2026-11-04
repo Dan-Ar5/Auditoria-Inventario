@@ -127,9 +127,8 @@ def _asset_block(a: Dict[str, Any]) -> str:
 def render_html(result: Dict[str, Any], print_button: bool = False) -> str:
     s = summarize(result)
     assets: List[Dict[str, Any]] = result["assets"]
-    kpis = [(s["activos"], "activos auditados", False), (s["campos_pii"], "campos personales", False),
-            (s["criticos"], "campos críticos", s["criticos"] > 0), (s["registrados"] + s["aprobados"], "inscritos en el RoPA", False),
-            (s["pendientes"], "pendientes del DPO", s["pendientes"] > 0)]
+    kpis = [(s["activos"], "tablas inventariadas", False), (s["campos_pii"], "datos personales encontrados", False),
+            (s["registrados"] + s["aprobados"], "inscritas en el RoPA", False), (s["pendientes"], "para el DPO", s["pendientes"] > 0)]
     kpi_html = "".join(f'<div class="kpi{" alert" if alert else ""}"><b>{n}</b><span>{_e(t)}</span></div>' for n, t, alert in kpis)
     rows = "".join(
         f"<tr><td>{_e(a['source']['table'])}</td><td>{_e(', '.join(i['field'] for i in a['pii_detected']) or '—')}</td>"

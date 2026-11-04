@@ -73,7 +73,11 @@
   .why td { background: var(--soft); font-size: 13px; color: var(--text); padding: 8px 12px 10px 26px; }
   .why li { margin: 2px 0; }
   .more { background: none; color: var(--blue); padding: 0; font-weight: 600; font-size: 13px; }
-  .fix { margin: 14px 0 0; padding-left: 20px; } .fix li { margin-bottom: 3px; }
+  .fix { margin: 6px 0 0; padding-left: 20px; } .fix li { margin-bottom: 3px; }
+  .sub { margin: -6px 0 14px; font-size: 13px; color: var(--muted); }
+  .h3 { font-size: 14px; color: var(--ink); margin: 18px 0 0; }
+  .fields { display: flex; flex-wrap: wrap; gap: 3px; max-width: 290px; }
+  .fields .chip { font-size: 11.5px; padding: 1px 6px; }
   .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; flex-wrap: wrap; gap: 8px; }
   .ids { font-size: 12px; color: var(--muted); }
   a.link { color: var(--blue); font-weight: 600; text-decoration: none; margin-left: 14px; }
@@ -107,7 +111,7 @@
   </section>
 
   <section class="card">
-    <h2>Proceso <span class="timer" id="timer"></span></h2>
+    <h2>Cómo arma el inventario <span class="timer" id="timer"></span></h2>
     <div class="steps" id="steps"></div>
     <div class="now-line" id="nowLine">Elige una empresa y pulsa Auditar.</div>
     <table class="grid">
@@ -117,12 +121,14 @@
   </section>
 
   <section class="card hidden" id="res">
-    <h2 id="resTitle">Resultado</h2>
+    <h2 id="resTitle">Inventario de datos personales (RoPA)</h2>
+    <p class="sub">Una fila por actividad de tratamiento: dónde están los datos, cuáles son, para qué se usan, con qué base legal y a quién se envían.</p>
     <div class="totals" id="totals"></div>
     <table class="ropa">
-      <thead><tr><th>Tabla</th><th>Datos personales</th><th>Finalidad · base legal</th><th>Envíos</th><th>Estado</th><th></th></tr></thead>
+      <thead><tr><th>Dónde</th><th>Datos personales</th><th>Sensibilidad</th><th>Para qué</th><th>Base legal</th><th>Se envían a</th><th>Estado</th><th></th></tr></thead>
       <tbody id="ropa"></tbody>
     </table>
+    <h3 class="h3">Qué debe corregir la empresa</h3>
     <ol class="fix" id="fix"></ol>
     <div class="foot"><span class="ids" id="ids"></span>
       <span><a class="link" id="pdf" target="_blank" href="#">Ver informe PDF</a><a class="link" id="dl" href="#">Descargar</a></span></div>
@@ -195,25 +201,29 @@ function onEvent(ev) {
 function render(r) {
   $("#res").classList.remove("hidden");
   const s = r.summary;
-  $("#resTitle").textContent = `Resultado · ${r.organization}`;
+  $("#resTitle").textContent = `Inventario de datos personales (RoPA) · ${r.organization}`;
   const tot = $("#totals"); tot.textContent = "";
   const big = (n, txt, cls) => { const b = el("div", "big " + (cls || "")); b.append(el("b", null, String(n)), el("span", null, txt)); tot.append(b); };
+  big(s.activos, "tablas inventariadas"); big(s.campos_pii, "datos personales encontrados");
   big(s.registrados, "inscritas en el RoPA", "ok"); big(s.pendientes, "para el DPO", "dpo");
-  big(s.campos_pii, "datos personales"); big(s.sin_dpa, "envíos sin DPA");
   const body = $("#ropa"); body.textContent = "";
   for (const a of r.assets) {
     const c = a.audit_controls, reg = c["A.1.2.9_ropa_status"] === "REGISTRADO";
     const order = ["Baja", "Media", "Alta", "Crítica"], sens = a.pii_detected.map((i) => i.sensitivity);
     const max = sens.length ? sens.reduce((x, y) => order.indexOf(y) > order.indexOf(x) ? y : x) : null;
-    const tr = el("tr"), datos = el("td");
-    datos.append(document.createTextNode(`${a.pii_detected.length} `)); if (max) datos.append(el("span", "tag " + SENS[max], max.toLowerCase()));
-    const env = el("td", null, a.third_party_transfers.length ? a.third_party_transfers.map((t) => t.destination + (t.dpa_on_file ? "" : " ⚠")).join(", ") : "—");
+    const tr = el("tr"), datos = el("td"), fields = el("div", "fields");
+    for (const i of a.pii_detected) { const ch = el("span", "chip", i.field); ch.title = i.category; fields.append(ch); }
+    if (!a.pii_detected.length) fields.append(el("span", "sm", "ninguno"));
+    datos.append(fields);
+    const sensTd = el("td"); if (max) sensTd.append(el("span", "tag " + SENS[max], max)); else sensTd.textContent = "—";
+    const env = el("td", null, a.third_party_transfers.length ? a.third_party_transfers.map((t) => `${t.destination} (${t.country})` + (t.dpa_on_file ? "" : " ⚠ sin DPA")).join(", ") : "—");
     const estado = el("td"); estado.append(el("span", "tag " + (reg ? "ok" : "dpo"), reg ? "Inscrita" : "Al DPO"));
     const btnTd = el("td");
-    tr.append(el("td", "tname", a.source.table), datos, el("td", null, `${c["A.1.2.2_purpose"]} · ${c["A.1.2.2_base_legal"]}`), env, estado, btnTd);
+    const purpose = c["A.1.2.2_purpose"] === "No declarado" ? "no declarada" : c["A.1.2.2_purpose"];
+    tr.append(el("td", "tname", a.source.table), datos, sensTd, el("td", null, purpose), el("td", null, c["A.1.2.2_base_legal"]), env, estado, btnTd);
     body.append(tr);
     if (a.findings.length) {
-      const why = el("tr", "why hidden"), td = el("td"); td.colSpan = 6;
+      const why = el("tr", "why hidden"), td = el("td"); td.colSpan = 8;
       const ul = el("ul"); for (const f of a.findings) { const li = el("li"); li.append(tag(f.codigo), document.createTextNode(" " + f.detalle)); ul.append(li); }
       td.append(ul); why.append(td); body.append(why);
       const b = el("button", "more", "por qué"); b.onclick = () => why.classList.toggle("hidden"); btnTd.append(b);

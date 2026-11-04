@@ -16,6 +16,22 @@ historial en este repositorio.
 | A.1.5.4 | Transferencias a terceros y acuerdos de tratamiento (DPA) |
 | A.1.2.4 / A.1.2.5 | Consentimiento, verificado por el **Supervisor de Consentimientos** (AGT-CONSENT-01) |
 
+## Qué produce: el inventario de datos
+
+Para cada empresa, el agente genera su **inventario de datos personales (RoPA)**: una fila por tabla que
+responde **dónde** están los datos, **cuáles** son, **para qué** se usan, con qué **base legal** y **a quién**
+se envían. Ejemplo generado para TiendaAndina S.A.C.:
+
+| Dónde | Datos personales | Para qué · base legal | Se envían a | Estado |
+| --- | --- | --- | --- | --- |
+| clientes | nombre, correo, teléfono, fecha de nacimiento, dirección | Clientes y promociones · Consentimiento | SendGrid | Al DPO (consentimiento no válido) |
+| suscriptores_promociones | correo | Promociones · Consentimiento | Analytics Global, **sin DPA** | Al DPO |
+| pedidos | dirección de envío, monto | Pedidos y entregas · Contrato | Stripe | Inscrita |
+| logs_web | IP, navegador | Seguridad · Interés legítimo | — | Inscrita |
+
+Enfoque de auditoría: además de inventariar, el agente verifica cada fila contra la norma y deja al DPO lo
+que no puede inscribir con seguridad.
+
 ## Cómo funciona
 
 Por cada tabla de la base de datos auditada:

@@ -132,7 +132,8 @@ def render_html(result: Dict[str, Any], print_button: bool = False) -> str:
             (s["pendientes"], "pendientes del DPO", s["pendientes"] > 0)]
     kpi_html = "".join(f'<div class="kpi{" alert" if alert else ""}"><b>{n}</b><span>{_e(t)}</span></div>' for n, t, alert in kpis)
     rows = "".join(
-        f"<tr><td>{_e(a['asset_name'])}</td><td>{_e(_max_sens(a))}</td><td>{_e(a['audit_controls']['A.1.2.2_purpose'])}</td>"
+        f"<tr><td>{_e(a['source']['table'])}</td><td>{_e(', '.join(i['field'] for i in a['pii_detected']) or '—')}</td>"
+        f"<td>{_e(_max_sens(a))}</td><td>{_e(a['audit_controls']['A.1.2.2_purpose'])}</td>"
         f"<td>{_e(a['audit_controls']['A.1.2.2_base_legal'])}</td>"
         f"<td>{_e(', '.join(t['destination'] for t in a['third_party_transfers']) or '—')}</td>"
         f"<td>{_status(a['audit_controls']['A.1.2.9_ropa_status'])}</td></tr>" for a in assets)
@@ -157,8 +158,9 @@ def render_html(result: Dict[str, Any], print_button: bool = False) -> str:
 <tr><td>Controles</td><td>ISO/IEC 27701:2025 A.1.2.2 (finalidad y base legal), A.1.2.9 (registro de tratamientos), A.1.5.4 (transferencias); Ley N.° 29733</td></tr>
 <tr><td>Agente</td><td>{_e(result['agent_id'])} · IA: {_e(result.get('llm') or 'no usada')} · {_e(consent_note)}</td></tr>
 </table>
-<h2>Registro de actividades de tratamiento</h2>
-<table class="ropa"><tr><th>Activo</th><th>Sensibilidad</th><th>Finalidad</th><th>Base legal</th><th>Destinatarios</th><th>Estado</th></tr>{rows}</table>
+<h2>Inventario de datos personales (RoPA)</h2>
+<p class="small">Una fila por actividad de tratamiento: dónde están los datos, cuáles son, para qué se usan, con qué base legal y a quién se envían.</p>
+<table class="ropa"><tr><th>Dónde (tabla)</th><th>Datos personales</th><th>Sensibilidad</th><th>Para qué</th><th>Base legal</th><th>Se envían a</th><th>Estado</th></tr>{rows}</table>
 <h2>Detalle por activo</h2>
 {''.join(_asset_block(a) for a in assets)}
 <h2>Medidas correctivas priorizadas</h2>

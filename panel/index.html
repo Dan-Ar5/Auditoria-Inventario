@@ -104,6 +104,18 @@
   .toast { position: fixed; right: 20px; bottom: 20px; background: var(--ink); color: #fff; padding: 11px 16px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; }
   .toast.show { opacity: 1; }
   .hidden { display: none; }
+
+  /* ---------- flujo del agente ---------- */
+  .pipeline { display: flex; align-items: stretch; gap: 0; margin-bottom: 16px; overflow-x: auto; }
+  .pstep { flex: 1; min-width: 108px; display: flex; flex-direction: column; gap: 2px; padding: 9px 10px; border: 1px solid var(--line); background: var(--soft); position: relative; }
+  .pstep + .pstep { border-left: 0; }
+  .pstep:first-child { border-radius: 10px 0 0 10px; } .pstep:last-child { border-radius: 0 10px 10px 0; }
+  .pstep b { font-size: 13px; color: var(--ink); } .pstep span { font-size: 11.5px; color: var(--muted); line-height: 1.3; }
+  .pstep .n { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .pstep.active { background: var(--run-bg); border-color: var(--run); box-shadow: inset 0 -3px 0 var(--run); }
+  .pstep.active .n { color: var(--run); }
+  .pstep.done { background: #fff; } .pstep.done .n { color: var(--ok); }
+  .flowhint { font-size: 12.5px; color: var(--muted); margin: -8px 0 12px; }
 </style>
 </head>
 <body>
@@ -129,8 +141,18 @@
 
     <section class="card">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
-        <h2 style="margin:0">Progreso</h2><span class="timer" id="timer"></span>
+        <h2 style="margin:0">Flujo del agente</h2><span class="timer" id="timer"></span>
       </div>
+      <div class="pipeline" id="pipeline">
+        <div class="pstep" data-p="esquema"><span class="n">1</span><b>Esquema</b><span>lee tablas y columnas</span></div>
+        <div class="pstep" data-p="clasificacion"><span class="n">2</span><b>Datos personales</b><span>clasifica columnas y valores</span></div>
+        <div class="pstep" data-p="proposito"><span class="n">3</span><b>Finalidad</b><span>declarada o propuesta por la IA</span></div>
+        <div class="pstep" data-p="transferencias"><span class="n">4</span><b>Envíos a terceros</b><span>proveedor y DPA</span></div>
+        <div class="pstep" data-p="consentimiento"><span class="n">5</span><b>Consentimiento</b><span>consulta al otro agente</span></div>
+        <div class="pstep" data-p="guardas"><span class="n">6</span><b>Verificación</b><span>guardas</span></div>
+        <div class="pstep" data-p="decision"><span class="n">7</span><b>RoPA o DPO</b><span>inscribe o envía a revisión</span></div>
+      </div>
+      <p class="flowhint" id="flowhint">El agente repite los pasos 2 a 6 para cada tabla. Abajo, una fila por tabla.</p>
       <div class="stage"><span class="ic wait" id="esqIcon"></span><span class="lbl">Esquema</span><span class="val" id="esqVal">Leer tablas y columnas</span></div>
       <div class="flow"></div>
       <table class="matrix">
@@ -191,7 +213,24 @@ function buildMatrix(tables) {
 }
 function setCell(t, col, state, note) { const c = cells[t] && cells[t][col]; if (!c) return; icon(c.ic, state); c.note.textContent = note || ""; }
 
+const PIPE = ["esquema", "clasificacion", "proposito", "transferencias", "consentimiento", "guardas", "decision"];
+function pipeline(step, tabla) {
+  const i = PIPE.indexOf(step === "resultado" ? "guardas" : step); if (i < 0) return;
+  document.querySelectorAll(".pstep").forEach((n, k) => {
+    n.classList.toggle("active", k === i && step !== "decision");
+    n.classList.toggle("done", k < i || step === "decision");
+  });
+  const total = Object.keys(cells).length, pos = Object.keys(cells).indexOf(tabla) + 1;
+  $("#flowhint").textContent = step === "decision" ? "Flujo completo: cada tabla se inscribió en el RoPA o pasó al DPO."
+    : (tabla ? `Analizando la tabla ${tabla} (${pos} de ${total}).` : "Leyendo el esquema de la base de datos…");
+}
+function resetPipeline() {
+  document.querySelectorAll(".pstep").forEach((n) => n.classList.remove("active", "done"));
+  $("#flowhint").textContent = "El agente repite los pasos 2 a 6 para cada tabla. Abajo, una fila por tabla.";
+}
+
 function onEvent(ev) {
+  if (ev.paso !== "entrada") pipeline(ev.paso, ev.activo);
   const li = el("li"); li.append(el("b", null, `${((performance.now() - t0) / 1000).toFixed(0)} s · `), document.createTextNode((ev.activo ? ev.activo + " · " : "") + ev.detalle));
   $("#log").append(li);
   const t = ev.activo, d = ev.datos || {}, st = ev.estado;
@@ -330,7 +369,7 @@ async function auditar() {
   const json = $("#json").value.trim();
   if (!json) { toast("Elige una empresa"); return; }
   const btn = $("#btn"); btn.disabled = true; btn.textContent = "Auditando…";
-  $("#matrix").textContent = ""; $("#log").textContent = ""; $("#resultado").classList.add("hidden");
+  $("#matrix").textContent = ""; $("#log").textContent = ""; $("#resultado").classList.add("hidden"); resetPipeline();
   icon($("#esqIcon"), "wait"); icon($("#decIcon"), "wait"); $("#decVal").textContent = "Inscribir en el RoPA o enviar al DPO";
   t0 = performance.now(); clearInterval(tick);
   tick = setInterval(() => { $("#timer").textContent = `${Math.round((performance.now() - t0) / 1000)} s`; }, 500);

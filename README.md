@@ -118,6 +118,15 @@ Fallas encontradas al revisar el agente original, cada una con su prueba en
 - `out/<caso>/inventario_<caso>.pdf` — informe para el DPO.
 - `out/pending_reviews.json` — cola del DPO; `out/ropa_final.json` y `out/governance_log.json` tras aprobar.
 
+## Documentos (`docs/`)
+
+| Documento | Contenido |
+| --- | --- |
+| `TIF_Agente_Inventario_Datos.pdf` / `.docx` | Trabajo de investigación formativa del agente |
+| `Presentacion_AGT-DATA-INV-01.pdf` | Diapositivas de la exposición (21) |
+| `arquitectura/` | Diagramas de arquitectura, flujo e integración con consentimientos |
+| `capturas/` | Panel en funcionamiento e informe PDF de ejemplo (TiendaAndina) |
+
 ## Servidor MCP
 
 Herramientas: `mcp_tool_inspect_schema`, `mcp_tool_scan_pii_patterns`, `mcp_tool_read_vendor_registry`,

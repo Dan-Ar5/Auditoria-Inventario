@@ -102,6 +102,7 @@ class OllamaReasoner:
             "stream": False,
             "format": schema,
             "options": {"temperature": 0},
+            "keep_alive": "2h",  # mantiene el modelo cargado durante la demostración
         }).encode("utf-8")
         request = urllib.request.Request(
             f"{self.host}/api/chat",

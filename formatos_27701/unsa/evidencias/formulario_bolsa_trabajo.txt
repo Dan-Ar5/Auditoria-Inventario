@@ -1,0 +1,14 @@
+Empresa: Universidad Nacional de San Agustín de Arequipa (caso ficticio)
+Alcance: formulario web de inscripción a la bolsa de trabajo de egresados y su aviso de privacidad.
+
+Formulario de inscripción:
+- Casilla "Acepto recibir ofertas laborales, encuestas y publicidad de empresas aliadas", que aparece premarcada por defecto.
+- Campos solicitados: nombres, apellidos, correo personal, teléfono, carrera y empresa actual.
+
+Aviso de privacidad:
+- Finalidad declarada: "mejorar los servicios de la universidad".
+- "Para darte de baja, acércate a la Oficina de Seguimiento al Egresado en horario de oficina."
+- No se indican los destinatarios de los datos, el plazo de conservación ni los derechos del titular.
+
+Registros operativos:
+- No existe registro de la fecha y hora en que cada egresado otorgó su consentimiento.

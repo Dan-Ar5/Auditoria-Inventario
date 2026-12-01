@@ -92,11 +92,17 @@ class OllamaReasoner:
         result.setdefault("reasoning", "Inferido por el LLM local (Ollama).")
         return result
 
-    def _chat(self, user_prompt: str, schema: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    def chat_json(self, system_prompt: str, user_prompt: str, schema: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        """Consulta con un prompt de sistema propio (lo usa «Pregúntale al PIMS»)."""
+        if not self.is_available():
+            return None
+        return self._chat(user_prompt, schema, system_prompt)
+
+    def _chat(self, user_prompt: str, schema: Dict[str, Any], system_prompt: str = SYSTEM_PROMPT) -> Optional[Dict[str, Any]]:
         body = json.dumps({
             "model": self.model,
             "messages": [
-                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
             "stream": False,

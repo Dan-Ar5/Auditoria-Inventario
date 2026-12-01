@@ -27,6 +27,7 @@ from urllib.parse import parse_qs, urlparse
 
 from agente import OllamaReasoner, build_agent, export_pdf, list_cases, normalize_case, render_html, summarize
 from agente.cases import CASES_DIR
+from agente.qa import answer as pims_answer
 
 BASE_DIR = Path(__file__).resolve().parent
 PANEL_HTML = BASE_DIR / "panel" / "index.html"
@@ -74,6 +75,8 @@ class PanelHandler(BaseHTTPRequestHandler):
                         "pendientes": len(agent.hitl_queue.list_pending())})
         elif url.path == "/api/casos":
             self._json(list_cases(CASES_DIR))
+        elif url.path == "/api/formatos":
+            self._json(self._formats(parse_qs(url.query).get("caso", ["unsa"])[0]))
         elif url.path == "/api/pendientes":
             self._json(self._pending())
         elif url.path == "/api/informe":
@@ -96,6 +99,8 @@ class PanelHandler(BaseHTTPRequestHandler):
             self._audit(data)
         elif self.path == "/api/decidir":
             self._decide(data)
+        elif self.path == "/api/preguntar":
+            self._ask(data)
         else:
             self._json({"error": "Ruta no encontrada."}, 404)
 
@@ -127,6 +132,7 @@ class PanelHandler(BaseHTTPRequestHandler):
             try:
                 result = STATE["agent"].audit_case(case, on_event=event)
                 STATE["results"][result["audit_id"]] = result
+                STATE["last"] = result
                 send({"tipo": "resultado", "registro": result})
             except ConnectionError:  # el navegador cerró la conexión
                 return
@@ -157,6 +163,32 @@ class PanelHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+    # ------------------------------------------------------------------ PIMS: preguntas y formatos
+    def _ask(self, data: Dict[str, Any]) -> None:
+        result = STATE["results"].get(str(data.get("audit_id") or "")) or STATE.get("last")
+        if not result:
+            self._json({"error": "Primero audita una organización."}, 400)
+            return
+        result["summary"] = summarize(result)
+        self._json(pims_answer(str(data.get("pregunta") or ""), result, STATE["agent"].reasoner))
+
+    @staticmethod
+    def _formats(case_id: str) -> Dict[str, Any]:
+        """Formatos ISO 27701 del caso (los que alimentan al agente) para verlos desde el panel."""
+        out = []
+        for file in sorted(CASES_DIR.glob("caso_*.json")):
+            raw = json.loads(file.read_text(encoding="utf-8"))
+            if raw.get("id") != case_id:
+                continue
+            for key, rel in (raw.get("formatos") or {}).items():
+                path = (CASES_DIR / rel).resolve()
+                if path.is_relative_to(BASE_DIR) and path.exists():
+                    doc = json.loads(path.read_text(encoding="utf-8"))
+                    items = doc.get("entries") or doc.get("vendors") or doc.get("actividades") or doc.get("flujos") or []
+                    out.append({"clave": key, "formato": doc.get("formato", key), "control": doc.get("control", ""),
+                                "registros": len(items), "contenido": doc})
+        return {"caso": case_id, "formatos": out}
 
     # ------------------------------------------------------------------ cola del DPO
     @staticmethod

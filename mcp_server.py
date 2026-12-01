@@ -88,12 +88,26 @@ def mcp_tool_check_consent(evidence_file: str) -> Dict[str, Any]:
             "data": ConsentBridge(out_dir=OUT_DIR / "mcp" / "consentimiento").verify(path)}
 
 
+def mcp_tool_ask_pims(case_file: str, question: str) -> Dict[str, Any]:
+    """Audita un caso y responde una pregunta sobre su inventario (solo con los hechos encontrados)."""
+    from agente.qa import answer
+    from agente.agent import summarize
+
+    path = (CASES_DIR / Path(case_file).name).resolve()
+    if not path.exists():
+        return {"tool": "mcp_tool_ask_pims", "ok": False, "data": None, "error": f"No existe {path.name} en casos/."}
+    result = _agent().audit_case(load_case(path))
+    result["summary"] = summarize(result)
+    return {"tool": "mcp_tool_ask_pims", "ok": True, "data": answer(question, result, _agent().reasoner)}
+
+
 def create_server():
     if FastMCP is None:
         raise RuntimeError("El paquete 'mcp' no está instalado. Ejecuta: pip install -r requirements.txt")
     server = FastMCP("data-inventory-mcp")
     for tool in (mcp_tool_inspect_schema, mcp_tool_scan_pii_patterns, mcp_tool_read_vendor_registry,
-                 mcp_tool_emit_ropa_entry, mcp_tool_list_cases, mcp_tool_audit_case, mcp_tool_check_consent):
+                 mcp_tool_emit_ropa_entry, mcp_tool_list_cases, mcp_tool_audit_case, mcp_tool_check_consent,
+                 mcp_tool_ask_pims):
         server.tool()(tool)
     return server
 

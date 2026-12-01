@@ -1,0 +1,13 @@
+{
+  "formato": "Registro de encargados del tratamiento y terceros destinatarios",
+  "control": "ISO/IEC 27701:2025 A.1.5.4 – Registro de transferencias de PII; A.1.2.6 acuerdos con encargados",
+  "organizacion": "Universidad Nacional de San Agustín de Arequipa (datos ficticios)",
+  "vendors": [
+    {"name": "Google Workspace for Education", "domain": "googleapis.com", "country": "Estados Unidos", "dpa_on_file": true, "contract_id": "CONV-UNSA-GW-2024", "servicio": "Correo institucional y cuentas"},
+    {"name": "SUNEDU (entidad pública)", "domain": "sunedu.gob.pe", "country": "Perú", "dpa_on_file": true, "contract_id": "Ley N.° 30220 – transferencia por mandato legal", "servicio": "Registro nacional de grados y títulos"},
+    {"name": "BCP – Telecrédito", "domain": "viabcp.com", "country": "Perú", "dpa_on_file": true, "contract_id": "CTR-UNSA-BCP-2025", "servicio": "Pago de planillas"},
+    {"name": "MoodleCloud", "domain": "moodlecloud.com", "country": "Australia", "dpa_on_file": true, "contract_id": "CTR-UNSA-MOODLE-2025", "servicio": "Aula virtual"},
+    {"name": "Niubiz (pasarela de pagos)", "domain": "vnforapps.com", "country": "Perú", "dpa_on_file": false, "contract_id": null, "servicio": "Cobros con tarjeta"},
+    {"name": "ZKTeco Cloud", "domain": "zkteco-cloud.com", "country": "China", "dpa_on_file": false, "contract_id": null, "servicio": "Lectores biométricos de asistencia"}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "unsa",
+  "organizacion": "Universidad Nacional de San Agustín de Arequipa",
+  "sector": "Educación superior (datos ficticios)",
+  "descripcion": "Base de datos ficticia de la UNSA: estudiantes, matrículas, notas, docentes, planilla, pagos, tópico de salud, control de acceso biométrico, biblioteca, admisión, bolsa de trabajo y aula virtual. Los formatos de la ISO 27701 están en formatos_27701/unsa/.",
+  "sqlite": "../datos_unsa/unsa.db",
+  "formatos": {
+    "catalogo": "../formatos_27701/unsa/catalogo_finalidades.json",
+    "proveedores": "../formatos_27701/unsa/registro_proveedores.json",
+    "flujos": "../formatos_27701/unsa/flujos_transferencias.json",
+    "ropa_vigente": "../formatos_27701/unsa/ropa_vigente.json"
+  }
+}

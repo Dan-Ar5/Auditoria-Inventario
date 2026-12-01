@@ -91,11 +91,28 @@
   .empty { color: var(--muted); text-align: center; padding: 14px 0 4px; }
   .toast { position: fixed; right: 20px; bottom: 20px; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .3s; pointer-events: none; }
   .toast.show { opacity: 1; }
+  /* PIMS */
+  .pims { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+  .pims b { color: var(--ink); font-weight: 600; margin-right: 4px; }
+  .ag { border: 1px solid var(--line); border-radius: 99px; padding: 2px 9px; background: #fff; color: var(--muted); white-space: nowrap; }
+  .ag.me { border-color: var(--blue); background: #E7EFF8; color: var(--blue); font-weight: 600; }
+  .ag.on { border-color: #9BCBAE; background: var(--ok-bg); color: var(--ok); }
+  .fmt { margin-top: 12px; display: grid; gap: 8px; }
+  .fmt details { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--soft); }
+  .fmt summary { cursor: pointer; font-size: 13.5px; color: var(--ink); }
+  .fmt summary span { color: var(--muted); font-size: 12.5px; }
+  .fmt pre { white-space: pre-wrap; font: 11.5px Consolas, monospace; max-height: 260px; overflow: auto; margin: 8px 0 0; }
+  .ask { display: flex; gap: 8px; margin-top: 4px; }
+  .ask input { flex: 1; font: inherit; font-size: 14.5px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--soft); }
+  .sug { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .sug button { background: var(--soft); border: 1px solid var(--line); color: var(--text); font-weight: 400; font-size: 12.5px; padding: 4px 10px; border-radius: 99px; }
+  .answer { margin-top: 12px; padding: 12px 14px; border-left: 3px solid var(--blue); background: #F5F8FC; border-radius: 0 8px 8px 0; font-size: 14.5px; }
+  .answer .src { margin-top: 6px; font-size: 12px; color: var(--muted); }
 </style>
 </head>
 <body>
 <header>
-  <h1>Inventario de datos personales</h1>
+  <h1>PIMS · Inventario de datos personales</h1>
   <div class="st" id="st"></div>
 </header>
 
@@ -105,15 +122,24 @@
       <select id="caso"></select>
       <button class="go" id="btn">Auditar</button>
       <div class="chips" id="tablas"></div>
-      <button class="ghost" id="verJson">ver datos</button>
+      <button class="ghost" id="verFmt">formatos ISO 27701</button>
+      <button class="ghost" id="verJson" style="margin-left:0">ver caso</button>
     </div>
     <textarea id="json" class="hidden" spellcheck="false"></textarea>
+    <div class="fmt hidden" id="fmt"></div>
+    <div class="pims" id="pims"><b>PIMS · agentes</b>
+      <span class="ag me">Inventario de datos · este agente</span>
+      <span class="ag" id="agConsent">Consentimientos</span>
+      <span class="ag">Riesgos</span><span class="ag">Controles y SoA</span><span class="ag">Evidencia y auditoría</span>
+      <span class="ag">Derechos (DSAR)</span><span class="ag">Incidentes</span><span class="ag">Terceros (DPA)</span><span class="ag">Formación</span>
+      <span>· los demás reciben el RoPA en JSON</span>
+    </div>
   </section>
 
   <section class="card">
     <h2>Cómo arma el inventario <span class="timer" id="timer"></span></h2>
     <div class="steps" id="steps"></div>
-    <div class="now-line" id="nowLine">Elige una empresa y pulsa Auditar.</div>
+    <div class="now-line" id="nowLine">Elige la organización y pulsa Auditar.</div>
     <table class="grid">
       <thead><tr><th>Tabla</th><th>Datos</th><th>Finalidad</th><th>Envíos</th><th>Consentimiento</th><th>Verificación</th><th>Decisión</th></tr></thead>
       <tbody id="grid"></tbody>
@@ -132,6 +158,14 @@
     <ol class="fix" id="fix"></ol>
     <div class="foot"><span class="ids" id="ids"></span>
       <span><a class="link" id="pdf" target="_blank" href="#">Ver informe PDF</a><a class="link" id="dl" href="#">Descargar</a></span></div>
+  </section>
+
+  <section class="card hidden" id="qa">
+    <h2>Pregúntale al PIMS</h2>
+    <p class="sub">Responde con lo que encontró el agente en el inventario; no inventa datos.</p>
+    <div class="ask"><input id="pregunta" placeholder="Ej.: ¿Qué datos sensibles tiene la organización?"><button class="go" id="btnAsk" style="width:auto;margin:0">Preguntar</button></div>
+    <div class="sug" id="sug"></div>
+    <div class="answer hidden" id="answer"></div>
   </section>
 
   <section class="card">
@@ -249,7 +283,7 @@ async function cola(items) {
     const yes = el("button", "yes", "Aprobar"), no = el("button", "no", "Rechazar");
     yes.onclick = () => decidir(it.ticket, "aprobar", nota.value); no.onclick = () => decidir(it.ticket, "rechazar", nota.value);
     wrap.append(nota, yes, no); act.append(wrap);
-    tr.append(el("td", "tname", it.activo.replace(/^public\./, "")), el("td", null, it.organizacion), motivos, act); tb.append(tr);
+    tr.append(el("td", "tname", it.activo.replace(/^(public|main)\./, "")), el("td", null, it.organizacion), motivos, act); tb.append(tr);
   }
   t.append(tb); box.append(t);
 }
@@ -265,19 +299,22 @@ async function estado() {
   const s = await (await fetch("/api/estado")).json(), st = $("#st"); st.textContent = "";
   const add = (on, txt, warn) => { const sp = el("span"); sp.append(el("span", "dot" + (warn ? " warn" : on ? " on" : "")), document.createTextNode(txt)); st.append(sp); };
   add(!!s.llm, s.llm ? "IA activa" : "IA apagada"); add(!!s.consentimiento, "Agente de consentimientos");
+  const ac = $("#agConsent"); ac.className = "ag" + (s.consentimiento ? " on" : ""); ac.textContent = "Consentimientos · " + (s.consentimiento ? "conectado" : "no disponible");
   add(false, `DPO: ${s.pendientes} pendiente${s.pendientes === 1 ? "" : "s"}`, s.pendientes > 0);
 }
 
 function mostrar() {
   const c = casos.find((x) => x.archivo === $("#caso").value); if (!c) return;
   $("#json").value = c.json; const ch = $("#tablas"); ch.textContent = "";
-  try { for (const t of Object.keys(JSON.parse(c.json).tablas)) ch.append(el("span", "chip", t)); } catch (e) {}
+  for (const t of (c.tablas_lista || []).slice(0, 8)) ch.append(el("span", "chip", t));
+  if ((c.tablas_lista || []).length > 8) ch.append(el("span", "chip", `+${c.tablas_lista.length - 8}`));
+  $("#verFmt").classList.toggle("hidden", c.id !== "unsa"); $("#fmt").classList.add("hidden");
 }
 
 async function auditar() {
   const json = $("#json").value.trim(); if (!json) return;
   const btn = $("#btn"); btn.disabled = true; btn.textContent = "Auditando…";
-  $("#res").classList.add("hidden"); $("#grid").textContent = ""; drawSteps("esquema");
+  $("#res").classList.add("hidden"); $("#qa").classList.add("hidden"); $("#grid").textContent = ""; drawSteps("esquema");
   t0 = performance.now(); clearInterval(tick); tick = setInterval(() => { $("#timer").textContent = `${Math.round((performance.now() - t0) / 1000)} s`; }, 500);
   try {
     const res = await fetch("/api/auditar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ json }) });
@@ -290,7 +327,7 @@ async function auditar() {
         const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!line) continue;
         const m = JSON.parse(line);
         if (m.tipo === "evento") onEvent(m);
-        else if (m.tipo === "resultado") { render(m.registro); cola(); estado(); }
+        else if (m.tipo === "resultado") { render(m.registro); showQA(m.registro); cola(); estado(); }
         else if (m.tipo === "error") toast(m.mensaje);
       }
     }
@@ -298,14 +335,57 @@ async function auditar() {
   finally { clearInterval(tick); btn.disabled = false; btn.textContent = "Auditar"; }
 }
 
+let lastAudit = null;
+const SUGERENCIAS = ["¿Qué datos sensibles tiene la organización?", "¿Qué datos se envían a terceros?", "¿Hay envíos sin DPA?",
+                     "¿Qué tablas debe revisar el DPO?", "¿Para qué se usan los datos de los estudiantes?"];
+function showQA(r) {
+  lastAudit = r.audit_id; $("#qa").classList.remove("hidden"); $("#answer").classList.add("hidden");
+  const sg = $("#sug"); sg.textContent = "";
+  for (const q of SUGERENCIAS) {
+    const b = el("button", null, q.replace("la organización", r.case_id === "unsa" ? "la UNSA" : "la empresa"));
+    b.onclick = () => { $("#pregunta").value = b.textContent; preguntar(); }; sg.append(b);
+  }
+}
+async function preguntar() {
+  const q = $("#pregunta").value.trim(); if (!q) return;
+  const box = $("#answer"); box.classList.remove("hidden"); box.textContent = "Consultando el inventario…";
+  const btn = $("#btnAsk"); btn.disabled = true;
+  try {
+    const res = await fetch("/api/preguntar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pregunta: q, audit_id: lastAudit }) });
+    const d = await res.json(); box.textContent = "";
+    if (!res.ok) { box.textContent = d.error || "No se pudo responder."; return; }
+    box.append(el("div", null, d.respuesta));
+    const via = d.modo === "reglas" ? "Respuesta generada con los datos del inventario" : `Redactado por ${d.modo} con los datos del inventario`;
+    box.append(el("div", "src", (d.fuentes.length ? "Tablas consultadas: " + d.fuentes.join(", ") + " · " : "") + via));
+  } catch (e) { box.textContent = "Se perdió la conexión."; }
+  finally { btn.disabled = false; }
+}
+async function verFormatos() {
+  const box = $("#fmt");
+  if (!box.classList.contains("hidden")) { box.classList.add("hidden"); return; }
+  const c = casos.find((x) => x.archivo === $("#caso").value);
+  const d = await (await fetch("/api/formatos?caso=" + encodeURIComponent(c ? c.id : "unsa"))).json();
+  box.textContent = "";
+  for (const f of d.formatos) {
+    const det = el("details"), sum = el("summary");
+    sum.append(document.createTextNode(f.formato + " "), el("span", null, `· ${f.control} · ${f.registros} registros`));
+    det.append(sum, el("pre", null, JSON.stringify(f.contenido, null, 2))); box.append(det);
+  }
+  if (!d.formatos.length) box.append(el("div", "empty", "Este caso no tiene formatos asociados."));
+  box.classList.remove("hidden");
+}
+
 async function init() {
   drawSteps(null);
   casos = await (await fetch("/api/casos")).json();
   for (const c of casos) { const o = el("option", null, c.organizacion); o.value = c.archivo; $("#caso").append(o); }
   $("#caso").onchange = mostrar;
-  const def = casos.find((c) => c.id === "tiendaandina") || casos[0]; if (def) { $("#caso").value = def.archivo; mostrar(); }
+  const def = casos.find((c) => c.id === "unsa") || casos[0]; if (def) { $("#caso").value = def.archivo; mostrar(); }
   $("#btn").onclick = auditar;
   $("#verJson").onclick = () => $("#json").classList.toggle("hidden");
+  $("#verFmt").onclick = verFormatos;
+  $("#btnAsk").onclick = preguntar;
+  $("#pregunta").addEventListener("keydown", (e) => { if (e.key === "Enter") preguntar(); });
   await estado(); await cola();
   const auto = new URLSearchParams(location.search).get("auditar");
   const target = auto && casos.find((c) => c.id === auto || c.archivo === auto);

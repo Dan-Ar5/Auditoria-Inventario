@@ -41,6 +41,15 @@ ESPERADO = {
         "pagos": ("PENDIENTE_APROBACION_DPO", {"DATO_EN_CLARO", "CVV_ALMACENADO", "PROVEEDOR_NO_CATALOGADO"}),
         "usuarios_marketing": ("PENDIENTE_APROBACION_DPO", {"PROPOSITO_NO_DECLARADO", "SIN_DPA"}),
     },
+    "unsa": {
+        "estudiantes": ("REGISTRADO", set()),
+        "planilla_docentes": ("REGISTRADO", set()),
+        "pagos_tramites": ("PENDIENTE_APROBACION_DPO", {"DATO_EN_CLARO", "SIN_DPA"}),
+        "topico_salud": ("PENDIENTE_APROBACION_DPO", {"PROPOSITO_NO_DECLARADO"}),
+        "control_acceso": ("PENDIENTE_APROBACION_DPO", {"SENSIBLE_SIN_CONSENTIMIENTO", "SIN_DPA"}),
+        "postulantes_admision": ("PENDIENTE_APROBACION_DPO", {"SENSIBLE_SIN_CONSENTIMIENTO"}),
+        "bolsa_trabajo_egresados": ("PENDIENTE_APROBACION_DPO", {"PROVEEDOR_NO_CATALOGADO", "CONSENTIMIENTO_NO_VALIDO"}),
+    },
     "crm": {
         "logs_acceso": ("REGISTRADO", set()),
         "transacciones": ("PENDIENTE_APROBACION_DPO", {"CVV_ALMACENADO", "SIN_DPA"}),

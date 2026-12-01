@@ -76,6 +76,7 @@ class DataInventoryAgent:
         external_endpoints: Optional[List[str]] = None,
         consent_evidence: Optional[str | Path] = None,
         case_info: Optional[Dict[str, Any]] = None,
+        rows: Optional[int] = None,
     ) -> Dict[str, Any]:
         activity_key = f"{target_schema}.{table_name}"
         findings: List[Dict[str, str]] = []
@@ -188,6 +189,8 @@ class DataInventoryAgent:
             context=context, pii_detected=pii_detected, transfers=transfers, purpose=purpose,
             findings=findings, consent_check=consent_check, llm_proposal=llm_proposal, suspects=suspects,
             case_info=case_info)
+        if rows is not None:
+            record["source"]["rows"] = rows
 
         # 6. Resultado: registro automático solo si no hay ninguna observación
         if record["hitl_trigger"]["requires_dpo_signoff"]:
@@ -256,7 +259,7 @@ class DataInventoryAgent:
                     asset_name=f"{schema_name}.{name}", table_name=name, db_uri=db_uri, target_schema=schema_name,
                     service_context=spec.get("servicio"), sample_data=spec.get("muestra"),
                     external_endpoints=spec.get("endpoints"),
-                    consent_evidence=spec.get("evidencia_consentimiento_path"), case_info=info))
+                    consent_evidence=spec.get("evidencia_consentimiento_path"), case_info=info, rows=spec.get("filas")))
             result = self._case_result(case, records, db_uri, schema_name)
             pend = result["summary"]["pendientes"]
             self._emit("decision", "alerta" if pend else "ok",

@@ -1,0 +1,14 @@
+{
+  "formato": "Mapa de flujos de datos personales hacia terceros",
+  "control": "ISO/IEC 27701:2025 A.1.5.4 – Registro de transferencias de PII",
+  "organizacion": "Universidad Nacional de San Agustín de Arequipa (datos ficticios)",
+  "flujos": {
+    "estudiantes": ["https://admin.googleapis.com/admin/directory/v1/users", "https://enlinea.sunedu.gob.pe/registro"],
+    "docentes": ["https://admin.googleapis.com/admin/directory/v1/users"],
+    "planilla_docentes": ["https://telecredito.viabcp.com/planillas"],
+    "pagos_tramites": ["https://apiprod.vnforapps.com/api.authorization/v3/authorization"],
+    "control_acceso": ["https://api.zkteco-cloud.com/attendance/sync"],
+    "usuarios_campus_virtual": ["https://unsa.moodlecloud.com/webservice/rest"],
+    "bolsa_trabajo_egresados": ["https://us21.api.mailchimp.com/3.0/lists"]
+  }
+}

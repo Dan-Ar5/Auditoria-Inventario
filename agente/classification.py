@@ -23,7 +23,7 @@ DEFAULT_FIELD_RULES: List[Dict[str, Any]] = [
     {"keywords": ["salud", "medic*", "diagnost*", "enfermedad*", "eps", "sangre", "sanguineo", "grupo_sanguineo", "discapacidad", "alergia*", "historia_clinica", "receta*"], "category": "Salud", "sensitivity": "Crítica", "pii_class": "Sensible/Biométrico"},
     {"keywords": ["genero", "religion", "orientacion*", "etnia", "politic*", "sindica*"], "category": "Categoría Especial", "sensitivity": "Alta", "pii_class": "Sensible/Biométrico"},
     {"keywords": ["password", "passwd", "contrasena", "hash", "token", "secret*", "api_key", "clave"], "category": "Credencial de Acceso", "sensitivity": "Crítica", "pii_class": "Sensible/Biométrico"},
-    {"keywords": ["usuario*", "username", "user_id", "account_id", "login"], "category": "Identificador Técnico", "sensitivity": "Baja", "pii_class": "PII Básico"},
+    {"keywords": ["usuario*", "username", "user_id", "account_id", "login", "cui", "codigo_universitario", "codigo_estudiante"], "category": "Identificador Técnico", "sensitivity": "Baja", "pii_class": "PII Básico"},
 ]
 
 DEFAULT_VALUE_RULES: Dict[str, str] = {
@@ -34,6 +34,8 @@ DEFAULT_VALUE_RULES: Dict[str, str] = {
     "IBAN": r"^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$",
     "PHONE": r"^\+?\d[\d\s-]{6,14}$",
 }
+
+DATE_VALUE = re.compile(r"^\d{4}-\d{2}(-\d{2}([ T]\d{2}:\d{2}(:\d{2})?)?)?$")  # fechas y periodos
 
 # Cómo se clasifica un dato hallado por su valor (cuando el nombre de la columna no lo delataba).
 VALUE_CATEGORY: Dict[str, Dict[str, str]] = {
@@ -122,8 +124,8 @@ class PIIEngine:
         if value is None:
             return None
         text = str(value).strip()
-        if not text:
-            return None
+        if not text or DATE_VALUE.match(text):
+            return None  # una fecha («2026-09-01») no es un teléfono
         for label, pattern in self.value_rules.items():
             if label == "EMAIL":
                 if re.search(pattern, text):  # un correo puede estar dentro de un texto libre

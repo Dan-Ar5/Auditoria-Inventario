@@ -16,6 +16,23 @@ historial en este repositorio.
 | A.1.5.4 | Transferencias a terceros y acuerdos de tratamiento (DPA) |
 | A.1.2.4 / A.1.2.5 | Consentimiento, verificado por el **Supervisor de Consentimientos** (AGT-CONSENT-01) |
 
+## Caso principal: PIMS de la UNSA (datos ficticios)
+
+El agente forma parte de un **PIMS** (sistema de gestión de información de privacidad, ISO/IEC 27701)
+multiagente para la Universidad Nacional de San Agustín de Arequipa, con datos **ficticios**:
+
+- `datos_unsa/unsa.db`: base de datos SQLite real con 12 tablas (estudiantes, matrículas, notas, docentes,
+  planilla, pagos, tópico de salud, control de acceso biométrico, biblioteca, admisión, bolsa de trabajo y
+  aula virtual). Se regenera con `python datos_unsa/generar_unsa.py`.
+- `formatos_27701/unsa/`: formatos de la ISO 27701 llenados para la UNSA: catálogo de finalidades y bases
+  legales (A.1.2.2), registro de encargados y terceros (A.1.5.4), mapa de flujos de datos, RoPA vigente
+  (A.1.2.9) y el formulario de consentimiento de la bolsa de trabajo.
+- El agente **lee la base SQLite directamente** (tablas, columnas, muestras y n.º de registros), cruza los
+  formatos y genera el inventario. Resultado: 7 actividades inscritas en el RoPA y 5 para el DPO.
+- **Pregúntale al PIMS** (en el panel): preguntas como «¿Qué datos sensibles tiene la UNSA?» o «¿Hay envíos
+  sin DPA?». Responde solo con los hechos del inventario; Llama 3 redacta la respuesta y, si menciona cifras
+  que no están en los hechos, se descarta.
+
 ## Qué produce: el inventario de datos
 
 Para cada empresa, el agente genera su **inventario de datos personales (RoPA)**: una fila por tabla que

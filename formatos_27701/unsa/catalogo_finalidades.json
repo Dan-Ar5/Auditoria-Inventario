@@ -1,0 +1,20 @@
+{
+  "formato": "Catálogo de finalidades y bases legales del tratamiento",
+  "control": "ISO/IEC 27701:2025 A.1.2.2 – Identificar y documentar la finalidad",
+  "organizacion": "Universidad Nacional de San Agustín de Arequipa (datos ficticios)",
+  "elaborado_por": "Oficina de Tecnologías de la Información (ficticio)",
+  "fecha": "2026-11-15",
+  "entries": [
+    {"match": "estudiantes", "purpose": "Gestión académica y registro de estudiantes", "base_legal": "Obligación legal", "norma": "Ley Universitaria N.° 30220", "area_responsable": "Oficina Universitaria de Registro Académico", "plazo_conservacion": "Permanente (registro académico)"},
+    {"match": "matriculas", "purpose": "Matrícula y control de créditos", "base_legal": "Obligación legal", "norma": "Ley Universitaria N.° 30220", "area_responsable": "Oficina Universitaria de Registro Académico", "plazo_conservacion": "Permanente"},
+    {"match": "notas", "purpose": "Registro de calificaciones", "base_legal": "Obligación legal", "norma": "Ley Universitaria N.° 30220", "area_responsable": "Direcciones de Escuela", "plazo_conservacion": "Permanente"},
+    {"match": "docentes", "purpose": "Gestión del personal docente", "base_legal": "Ejecución de contrato", "area_responsable": "Oficina de Recursos Humanos", "plazo_conservacion": "Vínculo laboral + 5 años"},
+    {"match": "planilla_docentes", "purpose": "Pago de remuneraciones", "base_legal": "Obligación legal", "norma": "Normas laborales y tributarias", "area_responsable": "Oficina de Recursos Humanos", "plazo_conservacion": "5 años"},
+    {"match": "pagos_tramites", "purpose": "Cobro de trámites académicos", "base_legal": "Ejecución de contrato", "area_responsable": "Oficina de Tesorería", "plazo_conservacion": "5 años"},
+    {"match": "control_acceso", "purpose": "Seguridad y control de ingreso al campus", "base_legal": "Interés legítimo", "area_responsable": "Oficina de Seguridad Universitaria", "plazo_conservacion": "1 año"},
+    {"match": "biblioteca_prestamos", "purpose": "Préstamo de material bibliográfico", "base_legal": "Ejecución de contrato", "area_responsable": "Biblioteca Central", "plazo_conservacion": "2 años"},
+    {"match": "postulantes_admision", "purpose": "Proceso de admisión", "base_legal": "Obligación legal", "norma": "Reglamento de admisión", "area_responsable": "Dirección de Admisión", "plazo_conservacion": "2 años"},
+    {"match": "bolsa_trabajo_egresados", "purpose": "Difusión de ofertas laborales a egresados", "base_legal": "Consentimiento", "area_responsable": "Oficina de Seguimiento al Egresado", "plazo_conservacion": "Hasta que el egresado retire su consentimiento", "evidencia_consentimiento": "evidencias/formulario_bolsa_trabajo.txt"},
+    {"match": "usuarios_campus_virtual", "purpose": "Acceso al aula virtual", "base_legal": "Ejecución de contrato", "area_responsable": "Oficina de Tecnologías de la Información", "plazo_conservacion": "Vínculo académico + 1 año"}
+  ]
+}

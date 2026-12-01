@@ -1,0 +1,17 @@
+{
+  "formato": "Registro de actividades de tratamiento vigente (RoPA anterior)",
+  "control": "ISO/IEC 27701:2025 A.1.2.9 – Registros relacionados con el tratamiento de PII",
+  "organizacion": "Universidad Nacional de San Agustín de Arequipa (datos ficticios)",
+  "nota": "Actividades que la universidad ya tenía inscritas antes de esta auditoría. Las que no figuran aquí son actividades nuevas.",
+  "actividades": [
+    "main.estudiantes",
+    "main.matriculas",
+    "main.notas",
+    "main.docentes",
+    "main.planilla_docentes",
+    "main.pagos_tramites",
+    "main.control_acceso",
+    "main.biblioteca_prestamos",
+    "main.usuarios_campus_virtual"
+  ]
+}

@@ -14,7 +14,7 @@
     {"keywords": ["salud", "medic*", "diagnost*", "enfermedad*", "eps", "sangre", "sanguineo", "grupo_sanguineo", "discapacidad", "alergia*", "historia_clinica", "receta*"], "category": "Salud", "sensitivity": "Crítica", "pii_class": "Sensible/Biométrico"},
     {"keywords": ["genero", "religion", "orientacion*", "etnia", "politic*", "sindica*"], "category": "Categoría Especial", "sensitivity": "Alta", "pii_class": "Sensible/Biométrico"},
     {"keywords": ["password", "passwd", "contrasena", "hash", "token", "secret*", "api_key", "clave"], "category": "Credencial de Acceso", "sensitivity": "Crítica", "pii_class": "Sensible/Biométrico"},
-    {"keywords": ["usuario*", "username", "user_id", "account_id", "login"], "category": "Identificador Técnico", "sensitivity": "Baja", "pii_class": "PII Básico"}
+    {"keywords": ["usuario*", "username", "user_id", "account_id", "login", "cui", "codigo_universitario", "codigo_estudiante"], "category": "Identificador Técnico", "sensitivity": "Baja", "pii_class": "PII Básico"}
   ],
   "value_rules": {
     "EMAIL": "[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\\.[a-zA-Z0-9-.]+",

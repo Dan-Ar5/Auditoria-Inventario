@@ -326,6 +326,22 @@
   .pc .pred { text-align: right; } .pc .pred b { display: block; font-size: 20px; color: var(--ink); line-height: 1.1; } .pc .pred span { font-size: 11.5px; color: var(--muted); }
   .cl { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; }
   .cl li { font-size: 12px; color: var(--text); } .cl b { font: 600 11.5px Consolas, monospace; color: var(--blue); margin-right: 4px; } .cl em { font-style: normal; color: var(--muted); }
+  /* criterios: compacto */
+  .now-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: -6px 0 10px; }
+  .now-row .now-line { margin: 0; }
+  .gleg { display: flex; gap: 14px; align-items: center; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .gleg > span { display: inline-flex; align-items: center; gap: 5px; }
+  .gleg .gleg-h { font-style: italic; }
+  .gleg .dotc { width: 16px; height: 16px; font-size: 10px; }
+  .grid td { padding: 6px 8px; }
+  .dotc { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; cursor: default; }
+  .dotc.ok { background: var(--ok); color: #fff; } .dotc.bad { background: var(--bad); color: #fff; }
+  .dotc.na { width: 8px; height: 8px; background: #CDD2D8; }
+  .gleg .dotc.na { width: 8px; height: 8px; }
+  .num { font-weight: 700; font-size: 14px; color: var(--ink); cursor: default; }
+  .num.bad { color: var(--bad); } .num.na { color: var(--na); font-weight: 400; }
+  .dec { display: inline-block; min-width: 50px; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 700; }
+  .dec.ok { background: var(--ok-bg); color: var(--ok); } .dec.bad { background: var(--dpo-bg); color: var(--dpo); }
 </style>
 </head>
 <body>
@@ -378,9 +394,9 @@
   <section class="card">
     <h2>Cómo arma el inventario <span class="timer" id="timer"></span></h2>
     <div class="steps" id="steps"></div>
-    <div class="now-line" id="nowLine">Elige la organización y pulsa Auditar.</div>
+    <div class="now-row"><div class="now-line" id="nowLine">Elige la organización y pulsa Auditar.</div><div class="gleg"><span><span class="dotc ok">✓</span>cumple</span><span><span class="dotc bad">!</span>con observación</span><span><span class="dotc na"></span>no aplica</span><span class="gleg-h">pasa el cursor para ver el detalle</span></div></div>
     <table class="grid">
-      <thead><tr><th>Tabla</th><th><b>Datos</b><small>datos personales hallados</small></th><th><b>Finalidad</b><small>¿está declarada?</small></th><th><b>Envíos</b><small>¿hay contrato (DPA)?</small></th><th><b>Consentimiento</b><small>¿es válido?</small></th><th><b>Verificación</b><small>controles técnicos</small></th><th><b>Decisión</b><small>RoPA o DPO</small></th></tr></thead>
+      <thead><tr><th>Tabla</th><th>Datos</th><th>Finalidad</th><th>Envíos</th><th>Consentimiento</th><th>Verificación</th><th>Decisión</th></tr></thead>
       <tbody id="grid"></tbody>
     </table>
   </section>
@@ -491,11 +507,12 @@ const CELL_TXT = {
 };
 const setCell = (t, c, s, note) => {
   const x = cells[t] && cells[t][c]; if (!x) return;
-  x.ic.className = "pill " + s; x.ic.textContent = "";
-  if (s === "run" || s === "wait") return;
+  x.ic.textContent = ""; x.ic.removeAttribute("title");
+  if (s === "run" || s === "wait") { x.ic.className = "pill " + s; return; }
   const txt = note || (CELL_TXT[c] || {})[s] || "";
-  if (s !== "na") x.ic.append(el("i", null, s === "ok" ? "✓" : "!"));
-  x.ic.append(document.createTextNode(txt));
+  if (c === "resultado") { x.ic.className = "dec " + s; x.ic.textContent = s === "ok" ? "RoPA" : "DPO"; return; }
+  if (c === "clasificacion" && s !== "na") { x.ic.className = "num " + s; x.ic.textContent = txt.split(" ")[0]; x.ic.title = txt + (s === "bad" ? " · incluye datos críticos" : ""); return; }
+  x.ic.className = "dotc " + s; if (s !== "na") x.ic.textContent = s === "ok" ? "✓" : "!"; x.ic.title = txt;
 };
 
 function onEvent(ev) {

@@ -68,3 +68,15 @@ def test_invalid_case_is_rejected(server):
     with pytest.raises(urllib.error.HTTPError) as err:
         _post(server + "/api/auditar", {"json": "{\"tablas\": {}}"})
     assert err.value.code == 400
+
+
+def test_password_protects_panel_when_configured(server, monkeypatch):
+    import base64
+    monkeypatch.setattr(dashboard, "AUTH", {"user": "dpo", "password": "secreta"})
+    with pytest.raises(urllib.error.HTTPError) as err:
+        _get(server + "/api/estado")
+    assert err.value.code == 401
+    req = urllib.request.Request(server + "/api/estado", headers={"Authorization": "Basic " + base64.b64encode(b"dpo:secreta").decode()})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        assert r.status == 200
+    assert json.loads(_get(server + "/salud")[2])["ok"] is True

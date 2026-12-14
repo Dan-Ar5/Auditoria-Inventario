@@ -13,6 +13,8 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import base64
+import hmac
 import os
 import hashlib
 import json
@@ -34,6 +36,9 @@ PANEL_HTML = BASE_DIR / "panel" / "index.html"
 OUT_DIR = BASE_DIR / "out" / "panel"
 MAX_BODY = 400_000
 STEP_PAUSE = float(os.environ.get("PANEL_PAUSA", "0.12"))  # segundos entre pasos en pantalla
+
+# Usuario y contraseña del panel cuando se publica en la web (variables PANEL_USUARIO y PANEL_CLAVE).
+AUTH: Dict[str, str] = {}
 
 STATE: Dict[str, Any] = {"agent": None, "info": {}, "results": {}, "lock": threading.Lock()}
 
@@ -59,10 +64,35 @@ class PanelHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 - firma de la clase base
         pass
 
+    def _authorized(self) -> bool:
+        """Con PANEL_USUARIO y PANEL_CLAVE definidos, el panel pide usuario y contraseña (HTTP Basic)."""
+        if not AUTH or urlparse(self.path).path == "/salud":
+            return True
+        header = self.headers.get("Authorization", "")
+        if header.startswith("Basic "):
+            try:
+                user, _, password = base64.b64decode(header[6:]).decode("utf-8").partition(":")
+            except (ValueError, UnicodeDecodeError):
+                user, password = "", ""
+            if hmac.compare_digest(user, AUTH["user"]) and hmac.compare_digest(password, AUTH["password"]):
+                return True
+        body = "Acceso restringido: ingresa el usuario y la contraseña del panel.".encode("utf-8")
+        self.send_response(401)
+        self.send_header("WWW-Authenticate", 'Basic realm="PIMS UNSA", charset="UTF-8"')
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+        return False
+
     # ------------------------------------------------------------------ rutas
     def do_GET(self) -> None:  # noqa: N802
+        if not self._authorized():
+            return
         url = urlparse(self.path)
-        if url.path in ("/", "/index.html"):
+        if url.path == "/salud":
+            self._json({"ok": True})
+        elif url.path in ("/", "/index.html"):
             body = PANEL_HTML.read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -104,6 +134,8 @@ class PanelHandler(BaseHTTPRequestHandler):
             self._json({"error": "Ruta no encontrada."}, 404)
 
     def do_POST(self) -> None:  # noqa: N802
+        if not self._authorized():
+            return
         try:
             data = self._body()
         except (ValueError, json.JSONDecodeError) as exc:
@@ -248,7 +280,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Panel web del Agente de Inventario y Datos")
     parser.add_argument("--sin-llm", action="store_true", help="no usar Ollama")
     parser.add_argument("--sin-consentimiento", action="store_true", help="no consultar al Supervisor de Consentimientos")
-    parser.add_argument("--puerto", type=int, default=8766)
+    parser.add_argument("--puerto", type=int, default=int(os.environ.get("PORT", 8766)))
+    parser.add_argument("--host", default=os.environ.get("PANEL_HOST", "127.0.0.1"),
+                        help="0.0.0.0 para publicarlo en un servidor")
     parser.add_argument("--conservar", action="store_true", help="mantener la cola de sesiones anteriores")
     parser.add_argument("--no-abrir", action="store_true", help="no abrir el navegador automáticamente")
     args = parser.parse_args()
@@ -264,10 +298,13 @@ def main() -> None:
     STATE["info"] = {"agente": "AGT-DATA-INV-01", "consentimiento": info["consentimiento"],
                      "proveedores": info["proveedores"]}
 
-    server = ThreadingHTTPServer(("127.0.0.1", args.puerto), PanelHandler)
+    if os.environ.get("PANEL_USUARIO") and os.environ.get("PANEL_CLAVE"):
+        AUTH.update(user=os.environ["PANEL_USUARIO"], password=os.environ["PANEL_CLAVE"])
+    server = ThreadingHTTPServer((args.host, args.puerto), PanelHandler)
     url = f"http://127.0.0.1:{args.puerto}"
     print(f"Panel listo en {url}  (IA: {info['llm'] or 'no disponible'}; "
           f"consentimientos: {'conectado' if info['consentimiento'] else 'no disponible'})")
+    print(f"Escuchando en {args.host}:{args.puerto}" + (" · con usuario y contraseña" if AUTH else ""))
     print("Ctrl+C para detenerlo.")
     if not args.no_abrir:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()

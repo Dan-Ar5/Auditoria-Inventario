@@ -1,0 +1,4 @@
+# Dependencias mínimas para publicar el panel en la web (Render).
+# El núcleo del agente y el panel solo usan la biblioteca estándar de Python.
+PyYAML>=6.0.1
+openpyxl>=3.1.2

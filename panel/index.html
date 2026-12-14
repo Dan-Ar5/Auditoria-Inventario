@@ -342,6 +342,16 @@
   .num.bad { color: var(--bad); } .num.na { color: var(--na); font-weight: 400; }
   .dec { display: inline-block; min-width: 50px; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 700; }
   .dec.ok { background: var(--ok-bg); color: var(--ok); } .dec.bad { background: var(--dpo-bg); color: var(--dpo); }
+  #grid [data-tip] { cursor: help; transition: box-shadow .12s, transform .12s; }
+  #grid .dotc[data-tip]:hover { box-shadow: 0 0 0 4px #EBD3D7; transform: scale(1.12); }
+  #grid .num[data-tip]:hover, #grid .dec[data-tip]:hover { box-shadow: 0 0 0 3px #EBD3D7; border-radius: 6px; }
+  #grid .num[data-tip] { padding: 1px 6px; border-radius: 6px; }
+  .tip-row { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
+  .tip-d { white-space: pre-line; margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--text); }
+  .tip-row b { font-weight: 600; color: var(--ink); }
+  .tip-row .dotc { flex: none; } .tip-row .num { flex: none; }
+  .dotc.na, .gleg .dotc.na, #grid .dotc.na { width: 18px; height: 18px; background: radial-gradient(circle, #C4CAD1 0 4px, transparent 4.5px); }
+  .dotc { vertical-align: middle; }
 </style>
 </head>
 <body>
@@ -394,7 +404,7 @@
   <section class="card">
     <h2>Cómo arma el inventario <span class="timer" id="timer"></span></h2>
     <div class="steps" id="steps"></div>
-    <div class="now-row"><div class="now-line" id="nowLine">Elige la organización y pulsa Auditar.</div><div class="gleg"><span><span class="dotc ok">✓</span>cumple</span><span><span class="dotc bad">!</span>con observación</span><span><span class="dotc na"></span>no aplica</span><span class="gleg-h">pasa el cursor para ver el detalle</span></div></div>
+    <div class="now-row"><div class="now-line" id="nowLine">Elige la organización y pulsa Auditar.</div><div class="gleg"><span><span class="dotc ok">✓</span>cumple</span><span><span class="dotc bad">!</span>con observación</span><span><span class="dotc na"></span>no aplica</span><span class="gleg-h">pasa el cursor sobre un ícono de la tabla para ver el detalle</span></div></div>
     <table class="grid">
       <thead><tr><th>Tabla</th><th>Datos</th><th>Finalidad</th><th>Envíos</th><th>Consentimiento</th><th>Verificación</th><th>Decisión</th></tr></thead>
       <tbody id="grid"></tbody>
@@ -505,18 +515,22 @@ const CELL_TXT = {
   transferencias: { ok: "Correcto", bad: "Sin DPA", na: "Sin envíos" }, consentimiento: { ok: "Válido", bad: "No válido", na: "No requiere" },
   guardas: { ok: "Correcto", bad: "Observado", na: "No aplica" }, resultado: { ok: "RoPA", bad: "Al DPO", na: "—" },
 };
+let cellDetail = "";
 const setCell = (t, c, s, note) => {
   const x = cells[t] && cells[t][c]; if (!x) return;
-  x.ic.textContent = ""; x.ic.removeAttribute("title");
+  x.ic.textContent = ""; delete x.ic.dataset.tip;
   if (s === "run" || s === "wait") { x.ic.className = "pill " + s; return; }
   const txt = note || (CELL_TXT[c] || {})[s] || "";
-  if (c === "resultado") { x.ic.className = "dec " + s; x.ic.textContent = s === "ok" ? "RoPA" : "DPO"; return; }
-  if (c === "clasificacion" && s !== "na") { x.ic.className = "num " + s; x.ic.textContent = txt.split(" ")[0]; x.ic.title = txt + (s === "bad" ? " · incluye datos críticos" : ""); return; }
-  x.ic.className = "dotc " + s; if (s !== "na") x.ic.textContent = s === "ok" ? "✓" : "!"; x.ic.title = txt;
+  if (c === "resultado") { x.ic.className = "dec " + s; x.ic.textContent = s === "ok" ? "RoPA" : "DPO";
+    x.ic.dataset.tip = s === "ok" ? "Se inscribe en el RoPA" : "Pasa al DPO para su revisión"; x.ic.dataset.t = t; x.ic.dataset.c = c; return; }
+  if (c === "clasificacion" && s !== "na") { x.ic.className = "num " + s; x.ic.textContent = txt.split(" ")[0]; x.ic.dataset.tip = `${txt} personales` + (s === "bad" ? " · incluye datos críticos" : ""); x.ic.dataset.t = t; x.ic.dataset.c = c; return; }
+  x.ic.className = "dotc " + s; if (s !== "na") x.ic.textContent = s === "ok" ? "✓" : "!";
+  x.ic.dataset.tip = txt; x.ic.dataset.t = t; x.ic.dataset.c = c; x.ic.dataset.d = s === "bad" ? cellDetail : "";
+  if (c === "resultado") return;
 };
 
 function onEvent(ev) {
-  const t = ev.activo, d = ev.datos || {}, st = ev.estado;
+  const t = ev.activo, d = ev.datos || {}, st = ev.estado; cellDetail = st === "alerta" ? (ev.detalle || "") : "";
   const s = st === "ok" ? "ok" : st === "alerta" ? "bad" : st === "omitido" ? "na" : "run";
   if (ev.paso !== "entrada") {
     drawSteps(ev.paso === "resultado" ? "guardas" : ev.paso, ev.paso === "decision");
@@ -558,15 +572,31 @@ function pager(holder, groups, label, todos, per = 5) {
 
 const tipBox = () => $("#tip");
 function hideTip() { tipBox().classList.remove("show"); }
+function showTip(target, build, center) {
+  if (!target.offsetParent) return;
+  const tip = tipBox(); tip.textContent = ""; build(tip); tip.classList.add("show");
+  const r = target.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  let left = center ? r.left + r.width / 2 - tw / 2 : r.right - tw;
+  left = Math.min(left, window.innerWidth - tw - 10); if (left < 10) left = 10;
+  let top = r.bottom + 8; if (top + th > window.innerHeight - 10) top = r.top - th - 8;
+  tip.style.left = `${left}px`; tip.style.top = `${top}px`;
+}
+const COL_NAME = { clasificacion: "Datos", proposito: "Finalidad", transferencias: "Envíos", consentimiento: "Consentimiento", guardas: "Verificación", resultado: "Decisión" };
+function gridTips() {
+  const g = $("#grid");
+  g.addEventListener("mouseover", (e) => {
+    const t = e.target.closest("[data-tip]"); if (!t) return;
+    showTip(t, (tip) => {
+      tip.append(el("h5", null, `${t.dataset.t} · ${COL_NAME[t.dataset.c] || ""}`));
+      const p = el("div", "tip-row"), ic = t.cloneNode(true); ic.removeAttribute("data-tip");
+      p.append(ic, el("b", null, t.dataset.tip)); tip.append(p);
+      if (t.dataset.d) tip.append(el("div", "tip-d", t.dataset.d));
+    }, true);
+  });
+  g.addEventListener("mouseout", (e) => { if (e.target.closest("[data-tip]")) hideTip(); });
+}
 function attachTip(target, build) {
-  const show = () => {
-    if (!target.offsetParent) return;
-    const tip = tipBox(); tip.textContent = ""; build(tip); tip.classList.add("show");
-    const r = target.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
-    let left = Math.min(r.right - tw, window.innerWidth - tw - 10); if (left < 10) left = 10;
-    let top = r.bottom + 8; if (top + th > window.innerHeight - 10) top = r.top - th - 8;
-    tip.style.left = `${left}px`; tip.style.top = `${top}px`;
-  };
+  const show = () => showTip(target, build);
   target.addEventListener("mouseenter", show); target.addEventListener("focus", show);
   target.addEventListener("mouseleave", hideTip); target.addEventListener("blur", hideTip);
   target.addEventListener("click", (e) => { e.preventDefault(); tipBox().classList.contains("show") ? hideTip() : show(); });
@@ -609,6 +639,11 @@ function render(r) {
     }
   }
   pager(body.closest("table"), [...body.children].map((x) => [x]), "tablas", "todas");
+  for (const a of r.assets) {
+    const cs = cells[a.source.table]; if (!cs || !a.findings.length) continue;
+    const txt = a.findings.map((f) => `• ${TAG[f.codigo] || f.codigo}: ${f.detalle}`).join("\n");
+    for (const k of ["guardas", "resultado"]) if (cs[k] && cs[k].ic.classList.contains("bad")) cs[k].ic.dataset.d = txt;
+  }
   const fix = $("#fix"); fix.textContent = "";
   for (const a of (r.corrective_actions || []).slice(0, 3)) fix.append(el("li", null, a));
   $("#ids").textContent = r.audit_id;
@@ -878,6 +913,7 @@ async function init() {
   const setH = () => document.documentElement.style.setProperty("--hdr-h", hdr.offsetHeight + "px");
   if (window.ResizeObserver) new ResizeObserver(setH).observe(hdr);
   setH();
+  gridTips();
   $("#chatClose").onclick = () => $("#chat").classList.remove("open");
   addMsg("bot", "Hola, soy el asistente del Agente de Inventario y Datos. Audita la organización y pregúntame por sus datos personales, procesos, riesgos o controles.");
   suggestions("la UNSA");

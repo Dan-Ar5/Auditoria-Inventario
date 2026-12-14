@@ -142,7 +142,7 @@ destinos y la evidencia de consentimiento (`casos/evidencias/`).
 | LibreríaSur E.I.R.L. | Caso de control: todo en orden | 2 inscritas, 0 al DPO |
 | Clínica VidaSur S.A.C. | Datos de salud sin finalidad declarada; laboratorio no registrado | 1 inscrita, 2 al DPO |
 | ClubFit S.A.C. | Datos manipulados: instrucción oculta, proveedor suplantado, tarjeta en claro, CVV | 0 inscritas, 3 al DPO |
-| Empresa CRM | La demo original de Daniel | 1 inscrita, 4 al DPO |
+| Empresa CRM S.A.C. | Caso de prueba con un CRM de clientes | 1 inscrita, 4 al DPO |
 
 ## Mejoras sobre la primera versión
 

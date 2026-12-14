@@ -1,6 +1,6 @@
 {
   "id": "crm",
-  "organizacion": "Empresa CRM (demo original de Daniel)",
+  "organizacion": "Empresa CRM S.A.C.",
   "sector": "Servicios",
   "descripcion": "La base de datos de ejemplo de la primera versión del agente: usuarios, transacciones, facturación, accesos y perfiles biométricos.",
   "db_uri": "postgresql://audit@localhost:5432/crm",

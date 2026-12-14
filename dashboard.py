@@ -123,6 +123,8 @@ class PanelHandler(BaseHTTPRequestHandler):
             self._json(self._formats(parse_qs(url.query).get("caso", ["unsa"])[0]))
         elif url.path == "/api/pendientes":
             self._json(self._pending())
+        elif url.path == "/api/decisiones":
+            self._json(self._decisions())
         elif url.path == "/api/informe":
             query = parse_qs(url.query)
             result = STATE["results"].get(query.get("id", [""])[0])
@@ -260,6 +262,19 @@ class PanelHandler(BaseHTTPRequestHandler):
             })
         return items
 
+    @staticmethod
+    def _decisions():
+        """Historial de decisiones del DPO, de la más reciente a la más antigua."""
+        items = []
+        for item in STATE["agent"].hitl_queue.pending:
+            d = item.get("decision")
+            if not d:
+                continue
+            r = item["record"]
+            items.append({"ticket": item["ticket"], "activo": r["asset_name"], "organizacion": r.get("organization") or "",
+                          "estado": d["status"], "dpo": d["approver"], "nota": d.get("note") or "", "fecha": d["decided_at"]})
+        return sorted(items, key=lambda x: x["fecha"], reverse=True)
+
     def _decide(self, data: Dict[str, Any]) -> None:
         hitl = STATE["agent"].hitl_queue
         ticket = str(data.get("ticket") or "")
@@ -274,7 +289,7 @@ class PanelHandler(BaseHTTPRequestHandler):
             self._json({"error": "El ticket no existe o ya fue decidido."}, 409)
             return
         approved = hitl.consolidate()
-        self._json({"ok": True, "aprobados": len(approved), "pendientes": self._pending()})
+        self._json({"ok": True, "aprobados": len(approved), "pendientes": self._pending(), "decisiones": self._decisions()})
 
 
 def main() -> None:

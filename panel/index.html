@@ -105,6 +105,10 @@
   .yes { background: var(--ok); color: #fff; padding: 6px 12px; } .no { background: var(--bad); color: #fff; padding: 6px 12px; }
   .acts { display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
   .empty { color: var(--muted); text-align: center; padding: 14px 0 4px; }
+  .dstate { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .dstate.ok { background: var(--ok-bg); color: var(--ok); } .dstate.bad { background: var(--bad-bg); color: var(--bad); }
+  .dnote { color: var(--ink); } .dnote.none { color: var(--muted); font-style: italic; }
+  .dwhen { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
   .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 20px; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .3s; pointer-events: none; }
   .toast.show { opacity: 1; }
   /* PIMS */
@@ -457,6 +461,12 @@
     <h2>Pendientes del DPO</h2>
     <div id="cola"></div>
   </section>
+
+  <section class="card">
+    <h2>Decisiones del DPO</h2>
+    <p class="sub">Lo que el DPO ya aprobó o rechazó, con su nota. Lo aprobado pasa al RoPA; lo rechazado vuelve al área responsable.</p>
+    <div id="decis"></div>
+  </section>
 </main>
 
 <aside class="chat" id="chat">
@@ -670,11 +680,29 @@ async function cola(items) {
   t.append(tb); box.append(t); pager(t, [...tb.children].map((x) => [x]), "pendientes", "todos");
 }
 
+async function decisiones(items) {
+  if (!items) items = await (await fetch("/api/decisiones")).json();
+  const box = $("#decis"); box.textContent = "";
+  if (!items.length) { box.append(el("div", "empty", "Todavía no hay decisiones. Aprueba o rechaza un pendiente para verlo aquí.")); return; }
+  const t = el("table", "q"); t.innerHTML = "<thead><tr><th>Tabla</th><th>Empresa</th><th>Decisión</th><th>Nota del DPO</th><th>Cuándo</th></tr></thead>";
+  const tb = el("tbody");
+  for (const it of items) {
+    const ok = it.estado === "APROBADO", st = el("td");
+    st.append(el("span", "dstate " + (ok ? "ok" : "bad"), ok ? "Aprobado · al RoPA" : "Rechazado · vuelve al área"));
+    const when = new Date(it.fecha).toLocaleString("es-PE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    const tr = el("tr");
+    tr.append(el("td", "tname", it.activo.replace(/^(public|main)\./, "")), el("td", null, it.organizacion), st,
+              el("td", "dnote" + (it.nota ? "" : " none"), it.nota || "sin nota"), el("td", "dwhen", when));
+    tb.append(tr);
+  }
+  t.append(tb); box.append(t); pager(t, [...tb.children].map((x) => [x]), "decisiones", "todas");
+}
+
 async function decidir(ticket, accion, nota) {
   const res = await fetch("/api/decidir", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ticket, accion, nota, dpo: "dpo@grupo-c" }) });
   const d = await res.json();
   if (!res.ok) { toast(d.error || "No se pudo registrar"); return; }
-  toast(accion === "aprobar" ? "Aprobada: pasa al RoPA" : "Rechazada: vuelve al área"); cola(d.pendientes); estado();
+  toast(accion === "aprobar" ? "Aprobada: pasa al RoPA" : "Rechazada: vuelve al área"); cola(d.pendientes); decisiones(d.decisiones); estado();
 }
 
 async function estado() {
@@ -918,7 +946,7 @@ async function init() {
   addMsg("bot", "Hola, soy el asistente del Agente de Inventario y Datos. Audita la organización y pregúntame por sus datos personales, procesos, riesgos o controles.");
   suggestions("la UNSA");
   $("#pregunta").addEventListener("keydown", (e) => { if (e.key === "Enter") preguntar(); });
-  await estado(); await cola();
+  await estado(); await cola(); await decisiones();
   const auto = new URLSearchParams(location.search).get("auditar");
   const target = auto && casos.find((c) => c.id === auto || c.archivo === auto);
   if (target) { $("#caso").value = target.archivo; mostrar(); auditar(); }

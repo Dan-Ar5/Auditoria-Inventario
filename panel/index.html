@@ -214,12 +214,6 @@
   .others { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
   /* encabezado fijo */
   .hdr { position: sticky; top: 0; z-index: 30; box-shadow: 0 1px 0 rgba(0,0,0,.04); }
-  .hdr .top-in, .hdr .band-in, .hdr .top img, .hdr .top h1 { transition: all .18s ease; }
-  .hdr.compact .top-in { padding-top: 6px; padding-bottom: 6px; }
-  .hdr.compact .top img { height: 42px; }
-  .hdr.compact .top h1 { font-size: 19px; }
-  .hdr.compact .top .tag { display: none; }
-  .hdr.compact .band-in { padding-top: 6px; padding-bottom: 6px; }
   /* chat: siempre completo bajo el encabezado */
   .chat { top: calc(var(--hdr-h, 140px) + 14px) !important; height: calc(100vh - var(--hdr-h, 140px) - 28px) !important;
           margin-top: 18px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
@@ -865,7 +859,6 @@ async function init() {
   $("#chatBtn").onclick = () => $("#chat").classList.toggle("open");
   const hdr = $("#hdr");
   const setH = () => document.documentElement.style.setProperty("--hdr-h", hdr.offsetHeight + "px");
-  window.addEventListener("scroll", () => { hdr.classList.toggle("compact", window.scrollY > 40); setH(); }, { passive: true });
   if (window.ResizeObserver) new ResizeObserver(setH).observe(hdr);
   setH();
   $("#chatClose").onclick = () => $("#chat").classList.remove("open");

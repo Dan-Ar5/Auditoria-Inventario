@@ -190,10 +190,11 @@
   .pick-in select { flex: 1; font-size: 16px; padding: 11px 12px; }
   .pick-in .go { font-size: 16px; padding: 11px 30px; }
   .facts { display: flex; gap: 10px; }
-  .fact { border: 1px solid var(--line); border-radius: 9px; padding: 8px 14px; min-width: 120px; background: var(--soft); text-align: left; }
+  .fact { border: 1px solid transparent; border-radius: 9px; padding: 8px 14px; min-width: 120px; background: var(--soft); text-align: left; }
   .fact b { display: block; font-size: 20px; color: var(--ink); line-height: 1.2; }
   .fact span { font-size: 12.5px; color: var(--muted); }
-  .link-fact { cursor: pointer; font-weight: 400; } .link-fact:hover { border-color: var(--blue); } .link-fact b { color: var(--blue); }
+  .link-fact { cursor: pointer; font-weight: 400; background: var(--guinda-soft); border: 1.5px solid var(--blue); }
+  .link-fact:hover { background: #EDD5D9; } .link-fact b { color: var(--blue); } .link-fact span { color: var(--blue); font-weight: 600; }
   .more-info { margin-top: 14px; } .more-info summary { font-size: 13.5px; } .more-info .chips { margin-top: 8px; }
   /* composición del agente */
   .agents summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 12px; }
@@ -252,6 +253,16 @@
   .csend { width: 40px; height: 40px; border-radius: 50%; padding: 0; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; flex: none; }
   .csend:hover { background: var(--guinda-dark); } .csend:disabled { background: #C8A3A9; }
   @media (max-width: 1250px) { .chat { top: auto !important; height: min(620px, calc(100vh - 100px)) !important; } .cclose { display: inline-block; } }
+  /* elementos que se pueden pulsar */
+  summary { color: var(--blue); font-weight: 600; cursor: pointer; }
+  summary:hover { text-decoration: underline; }
+  .agents summary { color: inherit; font-weight: inherit; } .agents summary:hover { text-decoration: none; }
+  .ghost { color: var(--blue) !important; font-weight: 600 !important; text-decoration: underline; text-underline-offset: 3px; }
+  .ghost:hover { color: var(--guinda-dark) !important; }
+  .more { text-decoration: underline; text-underline-offset: 3px; }
+  .tabs button { border-color: #D9C3C7 !important; color: var(--guinda-dark) !important; background: #fff !important; }
+  .tabs button:hover { border-color: var(--blue) !important; }
+  .tabs button.on { background: var(--blue) !important; color: #fff !important; }
 </style>
 </head>
 <body>
@@ -274,7 +285,8 @@
       <div class="facts">
         <div class="fact"><b id="fTablas">–</b><span>tablas en la base de datos</span></div>
         <div class="fact"><b id="fFuente">–</b><span>fuente de datos</span></div>
-        <button class="fact link-fact" id="verFmt"><b id="fFmt">6</b><span>formatos ISO 27701 ›</span></button>
+        <button class="fact link-fact" id="verFmt" title="Ver los formatos de la ISO 27701 que usa el agente">
+          <b id="fFmt">6 formatos</b><span>ISO 27701 · Ver ›</span></button>
       </div>
     </div>
     <div class="fmt hidden" id="fmt"></div>
@@ -359,7 +371,7 @@
 </main>
 
 <aside class="chat" id="chat">
-  <div class="chead"><span class="cav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3"/><circle cx="12" cy="2.6" r="1" fill="currentColor"/><rect x="4" y="6.5" width="16" height="12" rx="3.5"/><circle cx="9" cy="12.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12.5" r="1.4" fill="currentColor" stroke="none"/><path d="M9.5 16h5"/><path d="M2 11.5v3M22 11.5v3"/></svg></span>
+  <div class="chead"><span class="cav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M17 9h3a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v3l-4-3h-3"/></svg></span>
     <div><b>Asistente del agente</b><span id="cstate">Responde con lo que encontró en la auditoría</span></div>
     <button class="cclose" id="chatClose" aria-label="Cerrar">✕</button></div>
   <div class="cmsgs" id="cmsgs"></div>

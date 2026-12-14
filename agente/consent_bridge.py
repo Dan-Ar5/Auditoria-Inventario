@@ -8,7 +8,8 @@ agente de consentimientos que revise la evidencia (formulario o política) de es
 - Sus archivos de salida (cola y bitácora) se escriben dentro de la carpeta out/ de este proyecto.
 - Si no está disponible, el inventario funciona igual y lo indica como «no verificado».
 
-Ubicación: variable CONSENT_AGENT_DIR o, por defecto, la carpeta hermana «Auditoria».
+Ubicación: variable CONSENT_AGENT_DIR o, por defecto, la carpeta hermana «Auditoria»; si no existe, la
+carpeta «_consentimiento» dentro de este proyecto (la que descarga la versión web al construir).
 """
 from __future__ import annotations
 
@@ -48,7 +49,10 @@ class ConsentBridge:
     def __init__(self, root: Optional[str | Path] = None, out_dir: Optional[str | Path] = None,
                  timeout: float = 180.0) -> None:
         env = os.environ.get("CONSENT_AGENT_DIR")
-        self.root = Path(root or env or BASE_DIR.parent / "Auditoria").resolve()
+        default = BASE_DIR.parent / "Auditoria"
+        if not default.exists() and (BASE_DIR / "_consentimiento").exists():
+            default = BASE_DIR / "_consentimiento"
+        self.root = Path(root or env or default).resolve()
         self.out_dir = Path(out_dir or BASE_DIR / "out" / "consentimiento").resolve()
         self.timeout = timeout
         self._cache: Dict[str, Dict[str, Any]] = {}

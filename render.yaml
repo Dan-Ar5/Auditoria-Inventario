@@ -1,17 +1,20 @@
 # Publicación del panel en Render (https://render.com) como servicio web gratuito.
-# En la web el agente funciona sin Llama 3 (no cabe en el plan gratuito) y sin el agente de consentimientos.
+# En la web el agente funciona sin Llama 3 (no cabe en el plan gratuito). El agente de consentimientos
+# (AGT-CONSENT-01) se descarga de su propio repositorio al construir y se usa tal cual, sin modificarlo.
 services:
   - type: web
     name: pims-unsa-inventario
     runtime: python
     plan: free
-    buildCommand: pip install -r requirements-web.txt
-    startCommand: python -X utf8 dashboard.py --host 0.0.0.0 --no-abrir --sin-llm --sin-consentimiento
+    buildCommand: pip install -r requirements-web.txt && rm -rf _consentimiento && git clone --depth 1 https://github.com/Dan-Ar5/Auditoria.git _consentimiento
+    startCommand: python -X utf8 dashboard.py --host 0.0.0.0 --no-abrir --sin-llm
     healthCheckPath: /salud
     autoDeploy: true
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.7
+      - key: CONSENT_AGENT_DIR
+        value: _consentimiento
       - key: PANEL_USUARIO
         sync: false
       - key: PANEL_CLAVE

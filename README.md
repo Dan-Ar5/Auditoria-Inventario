@@ -1,4 +1,4 @@
-# AGT-DATA-INV-01 — Agente de Inventario de Datos (Auditoría de Sistemas)
+# AGT-DATA-INV-01 — Agente de Inventario y Datos (Auditoría de Sistemas)
 
 Agente de auditoría de privacidad que **descubre datos personales**, los clasifica, verifica su
 **finalidad y base legal**, revisa los **envíos a terceros** y genera el **Registro de Actividades de
@@ -32,6 +32,23 @@ multiagente para la Universidad Nacional de San Agustín de Arequipa, con datos 
 - **Pregúntale al PIMS** (en el panel): preguntas como «¿Qué datos sensibles tiene la UNSA?» o «¿Hay envíos
   sin DPA?». Responde solo con los hechos del inventario; Llama 3 redacta la respuesta y, si menciona cifras
   que no están en los hechos, se descarta.
+
+## Rol en el PIMS: Agente de Inventario y Datos (datos y procesos)
+
+Es un sistema con sub-agentes, coordinados por el orquestador (`agente/agent.py`):
+
+| Sub-agente | Qué hace | Archivo |
+| --- | --- | --- |
+| Descubrimiento de datos | Lee la base de datos, encuentra y clasifica los datos personales, arma el RoPA | `agente/agent.py`, `classification.py` |
+| Procesos (BPMN) | Modela la ruta de los datos en cada proceso en **BPMN 2.0** (archivo `.bpmn` que abre bpmn.io o Camunda) y resalta los pasos con datos sensibles u observaciones | `agente/procesos.py` |
+| Riesgos | Matriz de riesgos por proceso y amenaza (acceso no autorizado, divulgación, tratamiento sin base legal, pérdida): probabilidad × impacto con evidencia del inventario, mapa de calor | `agente/riesgos.py` |
+| Controles | Asigna controles **ISO/IEC 27701 / 27002**, separa los existentes de los que faltan, calcula el riesgo residual y prioriza | `agente/riesgos.py` |
+| Consentimiento | Supervisor de Consentimientos (AGT-CONSENT-01), consultado sin modificarlo | `agente/consent_bridge.py` |
+
+Formatos nuevos (`formatos_27701/unsa/`): `procesos_tratamiento.json` (mapa de procesos) y `catalogo_controles.json`
+(controles y su estado). El panel muestra los procesos BPMN, gráficos (sensibilidad, riesgos por nivel y por proceso,
+controles), el mapa de calor y la matriz de riesgos con filtros. `run_demo.py` exporta además `bpmn/*.bpmn` y
+`matriz_riesgos_<caso>.xlsx`.
 
 ## Qué produce: el inventario de datos
 

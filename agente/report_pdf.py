@@ -167,7 +167,7 @@ def render_html(result: Dict[str, Any], print_button: bool = False) -> str:
 <h2>Revisión humana (DPO)</h2>
 {review}
 <div class="sign"><div>Firma del DPO</div><div>Fecha</div></div>
-<div class="foot">Generado por {_e(result['agent_id'])} — Agente de Inventario de Datos · Grupo C · Auditoría de Sistemas.
+<div class="foot">Generado por {_e(result['agent_id'])} — Agente de Inventario y Datos · Grupo C · Auditoría de Sistemas.
 Documento de apoyo: las actividades se consideran inscritas solo tras la aprobación del DPO.</div>
 </body></html>"""
 

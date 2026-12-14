@@ -9,7 +9,7 @@
     {"keywords": ["direccion*", "domicilio", "address", "ubicacion", "distrito", "geolocalizacion", "latitud", "longitud"], "category": "Contacto", "sensitivity": "Media", "pii_class": "PII Básico"},
     {"keywords": ["fecha_nac*", "nacimiento", "birth*", "edad", "age", "birthday"], "category": "Identificación Personal", "sensitivity": "Media", "pii_class": "PII Básico"},
     {"keywords": ["tarjeta*", "card", "card_number", "pan", "cvv", "cvc", "iban", "cuenta*", "num_cuenta", "clabe", "swift", "cci"], "category": "Financiera", "sensitivity": "Crítica", "pii_class": "Financiero"},
-    {"keywords": ["saldo*", "monto", "importe", "ingreso*", "sueldo", "salario", "balance", "deuda*", "credito*"], "category": "Financiera", "sensitivity": "Alta", "pii_class": "Financiero"},
+    {"keywords": ["saldo*", "monto", "importe", "ingreso*", "sueldo", "salario", "balance", "deuda*", "credito", "credito_financiero"], "category": "Financiera", "sensitivity": "Alta", "pii_class": "Financiero"},
     {"keywords": ["huella*", "fingerprint", "biometr*", "rostro*", "face", "facial", "iris", "retina", "adn", "dna", "voz"], "category": "Biométrica", "sensitivity": "Crítica", "pii_class": "Sensible/Biométrico"},
     {"keywords": ["salud", "medic*", "diagnost*", "enfermedad*", "eps", "sangre", "sanguineo", "grupo_sanguineo", "discapacidad", "alergia*", "historia_clinica", "receta*"], "category": "Salud", "sensitivity": "Crítica", "pii_class": "Sensible/Biométrico"},
     {"keywords": ["genero", "religion", "orientacion*", "etnia", "politic*", "sindica*"], "category": "Categoría Especial", "sensitivity": "Alta", "pii_class": "Sensible/Biométrico"},

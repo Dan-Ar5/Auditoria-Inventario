@@ -108,11 +108,42 @@
   .sug button { background: var(--soft); border: 1px solid var(--line); color: var(--text); font-weight: 400; font-size: 12.5px; padding: 4px 10px; border-radius: 99px; }
   .answer { margin-top: 12px; padding: 12px 14px; border-left: 3px solid var(--blue); background: #F5F8FC; border-radius: 0 8px 8px 0; font-size: 14.5px; }
   .answer .src { margin-top: 6px; font-size: 12px; color: var(--muted); }
+  /* procesos y riesgos */
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tabs button { background: var(--soft); border: 1px solid var(--line); color: var(--text); font-weight: 600; font-size: 12.5px; padding: 5px 11px; }
+  .tabs button.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .tabs button .dotw { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--bad); margin-left: 6px; vertical-align: 1px; }
+  .bpmn { border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: #fff; overflow-x: auto; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; align-items: center; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; border: 2px solid; }
+  .charts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 980px) { .charts { grid-template-columns: repeat(2, 1fr); } }
+  .chart { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; }
+  .chart h4 { margin: 0 0 8px; font-size: 12.5px; color: var(--ink); font-weight: 600; }
+  .brow { display: grid; grid-template-columns: 92px 1fr 26px; gap: 6px; align-items: center; font-size: 12px; margin: 4px 0; }
+  .brow .lab { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brow .trk { background: #EEF1F4; border-radius: 4px; height: 12px; overflow: hidden; }
+  .brow .fil { height: 100%; border-radius: 4px; }
+  .brow .val { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .riskwrap { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 980px) { .riskwrap { grid-template-columns: 1fr; } }
+  .heat { display: grid; grid-template-columns: 22px repeat(5, 1fr); gap: 3px; font-size: 11.5px; }
+  .heat .c { aspect-ratio: 1; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #1D2733; cursor: pointer; border: 2px solid transparent; }
+  .heat .c.sel { border-color: var(--ink); }
+  .heat .ax { display: flex; align-items: center; justify-content: center; color: var(--muted); }
+  .heat-cap { font-size: 11.5px; color: var(--muted); margin-top: 6px; text-align: center; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; font-size: 13px; }
+  .filters select { min-width: 0; font-size: 13px; padding: 5px 8px; }
+  .rt td { font-size: 12.8px; vertical-align: top; }
+  .lvl { display: inline-block; border-radius: 5px; padding: 1px 7px; font-weight: 700; font-size: 12px; }
+  .lvl.Alto { background: #F6D2C0; color: #9A3B10; } .lvl.Medio { background: #FBEBC9; color: #8A5A0B; } .lvl.Bajo { background: var(--ok-bg); color: var(--ok); }
+  .ctl { font-size: 12px; color: var(--muted); }
+  .prio { margin: 6px 0 0; padding-left: 20px; font-size: 13.5px; } .prio li { margin-bottom: 4px; }
 </style>
 </head>
 <body>
 <header>
-  <h1>PIMS · Inventario de datos personales</h1>
+  <h1>PIMS · Agente de Inventario y Datos</h1>
   <div class="st" id="st"></div>
 </header>
 
@@ -127,12 +158,15 @@
     </div>
     <textarea id="json" class="hidden" spellcheck="false"></textarea>
     <div class="fmt hidden" id="fmt"></div>
-    <div class="pims" id="pims"><b>PIMS · agentes</b>
-      <span class="ag me">Inventario de datos · este agente</span>
-      <span class="ag" id="agConsent">Consentimientos</span>
-      <span class="ag">Riesgos</span><span class="ag">Controles y SoA</span><span class="ag">Evidencia y auditoría</span>
-      <span class="ag">Derechos (DSAR)</span><span class="ag">Incidentes</span><span class="ag">Terceros (DPA)</span><span class="ag">Formación</span>
-      <span>· los demás reciben el RoPA en JSON</span>
+    <div class="pims" id="pims"><b>Sub-agentes</b>
+      <span class="ag me">Descubrimiento de datos</span><span class="ag me">Procesos (BPMN)</span>
+      <span class="ag me">Riesgos</span><span class="ag me">Controles</span>
+      <span class="ag" id="agConsent">Consentimiento</span>
+    </div>
+    <div class="pims" style="border-top:0;margin-top:4px;padding-top:0"><b>Otros agentes del PIMS</b>
+      <span class="ag">Auditoría</span><span class="ag">Gestión de Documentos</span><span class="ag">Indicadores</span>
+      <span class="ag">Incidentes</span><span class="ag">Riesgos</span><span class="ag">Acciones Correctivas</span><span class="ag">Capacitación</span>
+      <span>· reciben el inventario, los procesos y los riesgos en JSON / MCP</span>
     </div>
   </section>
 
@@ -160,6 +194,34 @@
       <span><a class="link" id="pdf" target="_blank" href="#">Ver informe PDF</a><a class="link" id="dl" href="#">Descargar</a></span></div>
   </section>
 
+  <section class="card hidden" id="procs">
+    <h2>Rutas de los datos personales (BPMN)</h2>
+    <p class="sub">Cada proceso de la organización modelado en BPMN 2.0: quién interviene (carriles), qué hace (tareas) y en qué tabla quedan los datos.</p>
+    <div class="tabs" id="ptabs"></div>
+    <div class="bpmn" id="pview"></div>
+    <div class="legend"><span><i style="border-color:#2B63A0;background:#fff"></i>tarea</span>
+      <span><i style="border-color:#C98A1E;background:#FBF1DC"></i>maneja datos sensibles</span>
+      <span><i style="border-color:#B4501A;background:#FBEADF"></i>tiene observaciones</span>
+      <span><i style="border-color:#C9D0D8;background:#F3E6D2"></i>carril de un tercero</span>
+      <span id="pinfo"></span><a class="link" id="pdl" href="#">Descargar .bpmn (abre en bpmn.io o Camunda)</a></div>
+  </section>
+
+  <section class="card hidden" id="risk">
+    <h2>Riesgos y controles mitigadores</h2>
+    <p class="sub">Probabilidad × impacto (1 a 5) por proceso y amenaza; la evidencia sale del inventario. Los controles vienen del catálogo ISO/IEC 27701 / 27002.</p>
+    <div class="charts" id="charts"></div>
+    <div class="riskwrap">
+      <div><div class="heat" id="heat"></div><div class="heat-cap">Impacto → · ↑ Probabilidad · clic en una celda para filtrar</div></div>
+      <div>
+        <div class="filters">Proceso <select id="fProc"></select> Nivel <select id="fNivel"><option value="">Todos</option><option>Alto</option><option>Medio</option><option>Bajo</option></select>
+          <button class="ghost" id="fReset" style="margin-left:0">quitar filtros</button><span class="ctl" id="fCount"></span></div>
+        <table class="rt"><thead><tr><th>Proceso</th><th>Amenaza</th><th>P×I</th><th>Nivel</th><th>Controles que faltan</th><th>Residual</th></tr></thead><tbody id="rbody"></tbody></table>
+      </div>
+    </div>
+    <h3 class="h3">Controles prioritarios por implementar</h3>
+    <ol class="prio" id="prio"></ol>
+  </section>
+
   <section class="card hidden" id="qa">
     <h2>Pregúntale al PIMS</h2>
     <p class="sub">Responde con lo que encontró el agente en el inventario; no inventa datos.</p>
@@ -179,7 +241,8 @@
 const $ = (s) => document.querySelector(s);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const STEPS = [["esquema", "Esquema"], ["clasificacion", "Datos"], ["proposito", "Finalidad"], ["transferencias", "Envíos"],
-               ["consentimiento", "Consentimiento"], ["guardas", "Verificación"], ["decision", "Decisión"]];
+               ["consentimiento", "Consentimiento"], ["guardas", "Verificación"], ["procesos", "Procesos BPMN"],
+               ["riesgos", "Riesgos"], ["controles", "Controles"], ["decision", "Decisión"]];
 const COLS = ["clasificacion", "proposito", "transferencias", "consentimiento", "guardas", "resultado"];
 const TAG = {
   NO_CATALOGADA: "Actividad nueva", PROPOSITO_NO_DECLARADO: "Sin finalidad", SIN_DPA: "Sin DPA",
@@ -219,7 +282,7 @@ function onEvent(ev) {
   if (ev.paso !== "entrada") {
     drawSteps(ev.paso === "resultado" ? "guardas" : ev.paso, ev.paso === "decision");
     const n = Object.keys(cells).length, i = Object.keys(cells).indexOf(t) + 1;
-    $("#nowLine").textContent = ev.paso === "decision" ? "Listo." : (t ? `Tabla ${i} de ${n}: ${t}` : "Leyendo la base de datos…");
+    $("#nowLine").textContent = ev.paso === "decision" ? "Listo." : (t ? `Tabla ${i} de ${n}: ${t}` : (ev.paso === "esquema" ? "Leyendo la base de datos…" : ev.detalle));
   }
   switch (ev.paso) {
     case "esquema": if (st !== "inicio") buildGrid(d.tablas || []); break;
@@ -314,7 +377,7 @@ function mostrar() {
 async function auditar() {
   const json = $("#json").value.trim(); if (!json) return;
   const btn = $("#btn"); btn.disabled = true; btn.textContent = "Auditando…";
-  $("#res").classList.add("hidden"); $("#qa").classList.add("hidden"); $("#grid").textContent = ""; drawSteps("esquema");
+  $("#res").classList.add("hidden"); $("#qa").classList.add("hidden"); $("#procs").classList.add("hidden"); $("#risk").classList.add("hidden"); $("#grid").textContent = ""; drawSteps("esquema");
   t0 = performance.now(); clearInterval(tick); tick = setInterval(() => { $("#timer").textContent = `${Math.round((performance.now() - t0) / 1000)} s`; }, 500);
   try {
     const res = await fetch("/api/auditar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ json }) });
@@ -327,7 +390,7 @@ async function auditar() {
         const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!line) continue;
         const m = JSON.parse(line);
         if (m.tipo === "evento") onEvent(m);
-        else if (m.tipo === "resultado") { render(m.registro); showQA(m.registro); cola(); estado(); }
+        else if (m.tipo === "resultado") { render(m.registro); renderProcs(m.registro); renderRisk(m.registro); showQA(m.registro); cola(); estado(); }
         else if (m.tipo === "error") toast(m.mensaje);
       }
     }
@@ -335,9 +398,91 @@ async function auditar() {
   finally { clearInterval(tick); btn.disabled = false; btn.textContent = "Auditar"; }
 }
 
+// ---------- procesos BPMN
+function renderProcs(r) {
+  const procs = r.procesos || []; const box = $("#procs");
+  if (!procs.length) { box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  const tabs = $("#ptabs"); tabs.textContent = "";
+  const show = (p, b) => {
+    tabs.querySelectorAll("button").forEach((x) => x.classList.remove("on")); b.classList.add("on");
+    $("#pview").innerHTML = p.svg;
+    $("#pinfo").textContent = `${p.responsable} · ${p.pasos.length} pasos · ${p.pasos_sensibles} con datos sensibles · ${p.pasos_con_alerta} con observaciones`;
+    $("#pdl").href = `/api/bpmn?id=${encodeURIComponent(r.audit_id)}&p=${encodeURIComponent(p.id)}`;
+  };
+  procs.forEach((p, i) => {
+    const b = el("button", null, p.nombre); if (p.pasos_con_alerta) b.append(el("span", "dotw"));
+    b.onclick = () => show(p, b); tabs.append(b); if (i === 0) show(p, b);
+  });
+}
+
+// ---------- riesgos, controles y gráficos
+let riskState = { r: null, cell: null };
+const LVL_COLOR = { Alto: "#C2531B", Medio: "#D99A2B", Bajo: "#3E8E5C" };
+function heatColor(score) { return score >= 15 ? "#F2B9A0" : score >= 7 ? "#F8E0A6" : "#CDE8D6"; }
+function bars(title, rows, max) {
+  const c = el("div", "chart"); c.append(el("h4", null, title));
+  const m = max || Math.max(1, ...rows.map((x) => x[1]));
+  for (const [lab, val, color] of rows) {
+    const row = el("div", "brow"), trk = el("div", "trk"), fil = el("div", "fil");
+    fil.style.width = `${Math.round((val / m) * 100)}%`; fil.style.background = color || "#2B63A0"; trk.append(fil);
+    const l = el("span", "lab", lab); l.title = lab; row.append(l, trk, el("span", "val", String(val))); c.append(row);
+  }
+  return c;
+}
+function renderRisk(r) {
+  const rk = r.riesgos || {}; const box = $("#risk");
+  if (!rk.riesgos || !rk.riesgos.length) { box.classList.add("hidden"); return; }
+  box.classList.remove("hidden"); riskState = { r: rk, cell: null };
+  const sens = { "Crítica": 0, "Alta": 0, "Media": 0, "Baja": 0 };
+  for (const a of r.assets) for (const i of a.pii_detected) sens[i.sensitivity] = (sens[i.sensitivity] || 0) + 1;
+  const byProc = {};
+  for (const x of rk.riesgos) byProc[x.proceso] = Math.max(byProc[x.proceso] || 0, x.puntaje);
+  const ch = $("#charts"); ch.textContent = "";
+  ch.append(bars("Datos personales por sensibilidad", [["Crítica", sens["Crítica"], "#C2531B"], ["Alta", sens["Alta"], "#D99A2B"], ["Media", sens["Media"], "#8A93A1"], ["Baja", sens["Baja"], "#B9C0C8"]]));
+  ch.append(bars("Riesgos por nivel", [["Alto", rk.por_nivel.Alto, LVL_COLOR.Alto], ["Medio", rk.por_nivel.Medio, LVL_COLOR.Medio], ["Bajo", rk.por_nivel.Bajo, LVL_COLOR.Bajo]]));
+  ch.append(bars("Riesgo máximo por proceso (P×I)", Object.entries(byProc).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, v, v >= 15 ? LVL_COLOR.Alto : v >= 7 ? LVL_COLOR.Medio : LVL_COLOR.Bajo]), 25));
+  const cs = rk.controles_por_estado || {};
+  ch.append(bars("Controles de la organización", [["Implementado", cs.implementado || 0, "#3E8E5C"], ["Parcial", cs.parcial || 0, "#D99A2B"], ["Falta", cs.falta || 0, "#C2531B"]]));
+  // mapa de calor
+  const heat = $("#heat"); heat.textContent = "";
+  for (let pr = 5; pr >= 1; pr--) {
+    heat.append(el("div", "ax", String(pr)));
+    for (let im = 1; im <= 5; im++) {
+      const n = rk.mapa_calor[pr - 1][im - 1], cell = el("div", "c", n ? String(n) : "");
+      cell.style.background = heatColor(pr * im); cell.title = `Probabilidad ${pr} × Impacto ${im} = ${pr * im} · ${n} riesgos`;
+      cell.onclick = () => { riskState.cell = riskState.cell && riskState.cell[0] === pr && riskState.cell[1] === im ? null : [pr, im]; drawRiskTable(); };
+      cell.dataset.k = `${pr}-${im}`; heat.append(cell);
+    }
+  }
+  heat.append(el("div", "ax", "")); for (let im = 1; im <= 5; im++) heat.append(el("div", "ax", String(im)));
+  const fp = $("#fProc"); fp.textContent = ""; fp.append(el("option", null, "Todos")); fp.options[0].value = "";
+  for (const name of [...new Set(rk.riesgos.map((x) => x.proceso))]) { const o = el("option", null, name); o.value = name; fp.append(o); }
+  fp.onchange = drawRiskTable; $("#fNivel").onchange = drawRiskTable;
+  $("#fReset").onclick = () => { fp.value = ""; $("#fNivel").value = ""; riskState.cell = null; drawRiskTable(); };
+  drawRiskTable();
+  const pr = $("#prio"); pr.textContent = "";
+  for (const c of rk.controles_prioritarios || []) pr.append(el("li", null, `${c.control} (${c.estado}) · reduce ${c.riesgos} riesgos en: ${c.procesos.join(", ")}`));
+}
+function drawRiskTable() {
+  const rk = riskState.r; if (!rk) return;
+  const fp = $("#fProc").value, fn = $("#fNivel").value, cell = riskState.cell;
+  document.querySelectorAll("#heat .c").forEach((c) => c.classList.toggle("sel", !!cell && c.dataset.k === `${cell[0]}-${cell[1]}`));
+  const rows = rk.riesgos.filter((x) => (!fp || x.proceso === fp) && (!fn || x.nivel === fn) && (!cell || (x.probabilidad === cell[0] && x.impacto === cell[1])));
+  const body = $("#rbody"); body.textContent = "";
+  for (const x of rows) {
+    const tr = el("tr"), am = el("td"); am.append(el("div", null, x.amenaza), el("div", "ctl", x.motivo));
+    const lv = el("td"); lv.append(el("span", "lvl " + x.nivel, x.nivel));
+    const ctl = el("td", "ctl", x.controles_recomendados.length ? x.controles_recomendados.join("; ") : "—");
+    const rs = el("td"); rs.append(el("span", "lvl " + x.residual_nivel, `${x.residual_puntaje} · ${x.residual_nivel}`));
+    tr.append(el("td", null, x.proceso), am, el("td", null, `${x.probabilidad}×${x.impacto}=${x.puntaje}`), lv, ctl, rs); body.append(tr);
+  }
+  $("#fCount").textContent = `${rows.length} de ${rk.riesgos.length} riesgos`;
+}
+
 let lastAudit = null;
-const SUGERENCIAS = ["¿Qué datos sensibles tiene la organización?", "¿Qué datos se envían a terceros?", "¿Hay envíos sin DPA?",
-                     "¿Qué tablas debe revisar el DPO?", "¿Para qué se usan los datos de los estudiantes?"];
+const SUGERENCIAS = ["¿Qué datos sensibles tiene la organización?", "¿Cuáles son los riesgos más altos?", "¿Qué controles faltan?",
+                     "¿Qué procesos manejan datos personales?", "¿Hay envíos sin DPA?", "¿Qué tablas debe revisar el DPO?"];
 function showQA(r) {
   lastAudit = r.audit_id; $("#qa").classList.remove("hidden"); $("#answer").classList.add("hidden");
   const sg = $("#sug"); sg.textContent = "";
@@ -356,7 +501,7 @@ async function preguntar() {
     if (!res.ok) { box.textContent = d.error || "No se pudo responder."; return; }
     box.append(el("div", null, d.respuesta));
     const via = d.modo === "reglas" ? "Respuesta generada con los datos del inventario" : `Redactado por ${d.modo} con los datos del inventario`;
-    box.append(el("div", "src", (d.fuentes.length ? "Tablas consultadas: " + d.fuentes.join(", ") + " · " : "") + via));
+    box.append(el("div", "src", (d.fuentes.length ? "Fuentes: " + d.fuentes.join(", ") + " · " : "") + via));
   } catch (e) { box.textContent = "Se perdió la conexión."; }
   finally { btn.disabled = false; }
 }

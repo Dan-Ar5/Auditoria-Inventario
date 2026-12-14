@@ -1,0 +1,174 @@
+{
+  "formato": "Catálogo de controles y estado de implementación",
+  "control": "ISO/IEC 27701:2025 (Anexo A) e ISO/IEC 27002:2022 (controles de seguridad de la información)",
+  "organizacion": "Universidad Nacional de San Agustín de Arequipa (datos ficticios)",
+  "nota": "Estado declarado por la universidad (ficticio). La numeración debe contrastarse con el texto oficial de las normas.",
+  "controles": [
+    {
+      "id": "27002-5.12",
+      "norma": "ISO/IEC 27002:2022 5.12",
+      "nombre": "Clasificación de la información",
+      "amenazas": [
+        "acceso",
+        "perdida"
+      ],
+      "estado": "parcial",
+      "hallazgos": [
+        "CRITICO_NO_CATALOGADO"
+      ]
+    },
+    {
+      "id": "27002-5.15",
+      "norma": "ISO/IEC 27002:2022 5.15",
+      "nombre": "Control de acceso",
+      "amenazas": [
+        "acceso"
+      ],
+      "estado": "implementado"
+    },
+    {
+      "id": "27002-5.17",
+      "norma": "ISO/IEC 27002:2022 5.17",
+      "nombre": "Información de autenticación",
+      "amenazas": [
+        "acceso"
+      ],
+      "estado": "implementado"
+    },
+    {
+      "id": "27002-8.24",
+      "norma": "ISO/IEC 27002:2022 8.24",
+      "nombre": "Uso de criptografía (cifrado de datos)",
+      "amenazas": [
+        "acceso"
+      ],
+      "estado": "falta",
+      "hallazgos": [
+        "DATO_EN_CLARO",
+        "CVV_ALMACENADO"
+      ]
+    },
+    {
+      "id": "27002-8.11",
+      "norma": "ISO/IEC 27002:2022 8.11",
+      "nombre": "Enmascaramiento de datos",
+      "amenazas": [
+        "acceso",
+        "divulgacion"
+      ],
+      "estado": "falta",
+      "hallazgos": [
+        "DATO_EN_CLARO",
+        "DATO_EN_CAMPO_LIBRE"
+      ]
+    },
+    {
+      "id": "27002-5.19",
+      "norma": "ISO/IEC 27002:2022 5.19",
+      "nombre": "Seguridad de la información en la relación con proveedores",
+      "amenazas": [
+        "divulgacion"
+      ],
+      "estado": "parcial",
+      "hallazgos": [
+        "SIN_DPA",
+        "PROVEEDOR_NO_CATALOGADO"
+      ]
+    },
+    {
+      "id": "27002-5.20",
+      "norma": "ISO/IEC 27002:2022 5.20",
+      "nombre": "Seguridad en los acuerdos con proveedores (DPA)",
+      "amenazas": [
+        "divulgacion"
+      ],
+      "estado": "parcial",
+      "hallazgos": [
+        "SIN_DPA",
+        "PROVEEDOR_NO_CATALOGADO"
+      ]
+    },
+    {
+      "id": "27701-A.1.5.4",
+      "norma": "ISO/IEC 27701:2025 A.1.5.4",
+      "nombre": "Registro de transferencias de datos personales a terceros",
+      "amenazas": [
+        "divulgacion"
+      ],
+      "estado": "parcial",
+      "hallazgos": [
+        "PROVEEDOR_NO_CATALOGADO",
+        "SIN_DPA"
+      ]
+    },
+    {
+      "id": "27002-5.34",
+      "norma": "ISO/IEC 27002:2022 5.34",
+      "nombre": "Privacidad y protección de datos personales",
+      "amenazas": [
+        "divulgacion",
+        "legalidad"
+      ],
+      "estado": "parcial",
+      "hallazgos": [
+        "SENSIBLE_SIN_CONSENTIMIENTO"
+      ]
+    },
+    {
+      "id": "27701-A.1.2.2",
+      "norma": "ISO/IEC 27701:2025 A.1.2.2",
+      "nombre": "Identificar y documentar la finalidad y la base legal",
+      "amenazas": [
+        "legalidad"
+      ],
+      "estado": "parcial",
+      "hallazgos": [
+        "PROPOSITO_NO_DECLARADO",
+        "NO_CATALOGADA"
+      ]
+    },
+    {
+      "id": "27701-A.1.2.4",
+      "norma": "ISO/IEC 27701:2025 A.1.2.4 / A.1.2.5",
+      "nombre": "Obtener y registrar el consentimiento",
+      "amenazas": [
+        "legalidad"
+      ],
+      "estado": "falta",
+      "hallazgos": [
+        "CONSENTIMIENTO_NO_VALIDO",
+        "CONSENTIMIENTO_SIN_EVIDENCIA",
+        "SENSIBLE_SIN_CONSENTIMIENTO"
+      ]
+    },
+    {
+      "id": "27002-8.13",
+      "norma": "ISO/IEC 27002:2022 8.13",
+      "nombre": "Respaldo de la información (backups)",
+      "amenazas": [
+        "perdida"
+      ],
+      "estado": "implementado"
+    },
+    {
+      "id": "27002-8.15",
+      "norma": "ISO/IEC 27002:2022 8.15",
+      "nombre": "Registro de eventos (logs)",
+      "amenazas": [
+        "perdida",
+        "acceso"
+      ],
+      "estado": "parcial"
+    },
+    {
+      "id": "27002-8.10",
+      "norma": "ISO/IEC 27002:2022 8.10",
+      "nombre": "Eliminación de la información",
+      "amenazas": [
+        "perdida",
+        "legalidad"
+      ],
+      "estado": "falta"
+    }
+  ]
+}

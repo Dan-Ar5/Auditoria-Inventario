@@ -184,4 +184,39 @@ def export_case(result: Dict[str, Any], out_dir: str | Path, call_log: Iterable[
         paths["ropa_xlsx"] = export_xlsx(records, folder / f"ropa_{case}.xlsx")
     except RuntimeError:
         pass
+    if result.get("procesos"):
+        bpmn_dir = folder / "bpmn"
+        bpmn_dir.mkdir(exist_ok=True)
+        for proc in result["procesos"]:
+            (bpmn_dir / f"{proc['id']}.bpmn").write_text(proc["bpmn"], encoding="utf-8")
+        paths["bpmn"] = bpmn_dir
+    if result.get("riesgos"):
+        paths["riesgos"] = export_json([result["riesgos"]], folder / f"matriz_riesgos_{case}.json")
+        try:
+            paths["riesgos_xlsx"] = export_risks_xlsx(result["riesgos"], folder / f"matriz_riesgos_{case}.xlsx")
+        except RuntimeError:
+            pass
     return {k: str(v) for k, v in paths.items()}
+
+
+def export_risks_xlsx(risk: Dict[str, Any], path: str | Path) -> Path:
+    """Matriz de riesgos y controles en Excel (hojas Riesgos y Controles)."""
+    try:
+        from openpyxl import Workbook
+    except ImportError as exc:
+        raise RuntimeError("openpyxl es requerido para exportar Excel.") from exc
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Riesgos"
+    ws.append(["ID", "Proceso", "Amenaza", "Probabilidad", "Impacto", "Puntaje", "Nivel", "Motivo",
+               "Controles existentes", "Controles recomendados", "Puntaje residual", "Nivel residual"])
+    for r in risk["riesgos"]:
+        ws.append([r["id"], r["proceso"], r["amenaza"], r["probabilidad"], r["impacto"], r["puntaje"], r["nivel"], r["motivo"],
+                   "; ".join(r["controles_existentes"]), "; ".join(r["controles_recomendados"]), r["residual_puntaje"], r["residual_nivel"]])
+    wc = wb.create_sheet("Controles")
+    wc.append(["Control", "Norma", "Estado en la organización", "Amenazas que mitiga"])
+    for c in risk["controles"]:
+        wc.append([c["nombre"], c["norma"], c.get("estado"), ", ".join(c.get("amenazas", []))])
+    target = Path(path)
+    wb.save(target)
+    return target

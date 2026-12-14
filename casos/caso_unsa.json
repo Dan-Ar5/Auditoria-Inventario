@@ -8,6 +8,8 @@
     "catalogo": "../formatos_27701/unsa/catalogo_finalidades.json",
     "proveedores": "../formatos_27701/unsa/registro_proveedores.json",
     "flujos": "../formatos_27701/unsa/flujos_transferencias.json",
-    "ropa_vigente": "../formatos_27701/unsa/ropa_vigente.json"
+    "ropa_vigente": "../formatos_27701/unsa/ropa_vigente.json",
+    "procesos": "../formatos_27701/unsa/procesos_tratamiento.json",
+    "controles": "../formatos_27701/unsa/catalogo_controles.json"
   }
 }

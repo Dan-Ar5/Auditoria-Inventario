@@ -79,6 +79,34 @@ def retrieve(question: str, result: Dict[str, Any]) -> Dict[str, Any]:
     def table_list(items):
         return ", ".join(a["source"]["table"] for a in items) or "ninguna"
 
+    rk = result.get("riesgos") or {}
+    procs = result.get("procesos") or []
+    if rk.get("riesgos") and re.search(r"riesgo|amenaza", q):
+        items = [r for r in rk["riesgos"] if not named or any(r["proceso_id"] in a["source"]["table"] or
+                 a["source"]["table"] in str(r) for a in named)] or rk["riesgos"]
+        n = rk["por_nivel"]
+        lines = [f"Se identificaron {len(rk['riesgos'])} riesgos: {n['Alto']} altos, {n['Medio']} medios y {n['Bajo']} bajos. Los más altos:"]
+        for r in items[:5]:
+            lines.append(f"{r['proceso']} – {r['amenaza'].lower()} (P×I = {r['puntaje']}, {r['nivel']}): {r['motivo']}.")
+        top = items[:6]
+        return {"respuesta": " ".join(lines), "fuentes": sorted({r["proceso"] for r in top}),
+                "hechos": [{k: r[k] for k in ("proceso", "amenaza", "probabilidad", "impacto", "puntaje", "nivel", "motivo",
+                                              "controles_recomendados", "residual_nivel")} for r in top]}
+    if rk.get("controles_prioritarios") and re.search(r"control|mitig", q):
+        pr = rk["controles_prioritarios"]
+        lines = [f"Controles prioritarios que faltan o están incompletos ({len(pr)}):"]
+        for c in pr[:6]:
+            lines.append(f"{c['control']} ({c['estado']}), reduce {c['riesgos']} riesgos en {', '.join(c['procesos'][:3])}.")
+        return {"respuesta": " ".join(lines), "fuentes": [c["control"] for c in pr[:6]], "hechos": pr[:6]}
+    if procs and re.search(r"proceso|ruta|flujo|bpmn|procedimiento", q):
+        lines = [f"Se modelaron {len(procs)} procesos en BPMN."]
+        for pr in procs:
+            terceros = sorted({s["actor"] for s in pr["pasos"] if s.get("tercero")})
+            lines.append(f"{pr['nombre']}: {len(pr['pasos'])} pasos, {pr['pasos_sensibles']} con datos sensibles"
+                         + (f", envía a {', '.join(terceros)}" if terceros else "") + ".")
+        return {"respuesta": " ".join(lines), "fuentes": [pr["nombre"] for pr in procs],
+                "hechos": [{"proceso": pr["nombre"], "pasos": [s["nombre"] for s in pr["pasos"]], "tablas": pr["tablas"],
+                            "pasos_sensibles": pr["pasos_sensibles"], "pasos_con_alerta": pr["pasos_con_alerta"]} for pr in procs]}
     if re.search(r"sensib|salud|biometr|huella|discapac|especial", q):
         pick = [a for a in assets if _cats(a) & SENSITIVE]
         for a in pick:
@@ -106,7 +134,7 @@ def retrieve(question: str, result: Dict[str, Any]) -> Dict[str, Any]:
             est = {"NO_CONFORME": "no válido según el Supervisor de Consentimientos", "CONFORME": "válido según el Supervisor de Consentimientos"}.get(chk.get("estado"), "no verificado")
             lines.append(f"{a['source']['table']}: se basa en el consentimiento, que es {est}.")
         lines.insert(0, f"Actividades basadas en el consentimiento: {len(pick)}.")
-    elif re.search(r"\bdpo\b|pendient|problem|observ|riesgo|corregir|revisar|incumpl|hallazgo", q):
+    elif re.search(r"\bdpo\b|pendient|problem|observ|corregir|revisar|incumpl|hallazgo", q):
         pick = [a for a in assets if a["findings"]]
         lines.append(f"El DPO debe revisar {len(pick)} tablas: {table_list(pick)}.")
         for a in pick:

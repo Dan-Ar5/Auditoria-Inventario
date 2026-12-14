@@ -101,13 +101,32 @@ def mcp_tool_ask_pims(case_file: str, question: str) -> Dict[str, Any]:
     return {"tool": "mcp_tool_ask_pims", "ok": True, "data": answer(question, result, _agent().reasoner)}
 
 
+def mcp_tool_process_map(case_file: str) -> Dict[str, Any]:
+    """Procesos de tratamiento del caso en BPMN 2.0 (XML) con los datos personales que toca cada paso."""
+    path = (CASES_DIR / Path(case_file).name).resolve()
+    if not path.exists():
+        return {"tool": "mcp_tool_process_map", "ok": False, "data": None, "error": f"No existe {path.name} en casos/."}
+    result = _agent().audit_case(load_case(path))
+    return {"tool": "mcp_tool_process_map", "ok": True,
+            "data": [{k: v for k, v in proc.items() if k != "svg"} for proc in result.get("procesos", [])]}
+
+
+def mcp_tool_risk_matrix(case_file: str) -> Dict[str, Any]:
+    """Matriz de riesgos (probabilidad × impacto) y controles ISO 27701/27002 recomendados del caso."""
+    path = (CASES_DIR / Path(case_file).name).resolve()
+    if not path.exists():
+        return {"tool": "mcp_tool_risk_matrix", "ok": False, "data": None, "error": f"No existe {path.name} en casos/."}
+    result = _agent().audit_case(load_case(path))
+    return {"tool": "mcp_tool_risk_matrix", "ok": True, "data": result.get("riesgos", {})}
+
+
 def create_server():
     if FastMCP is None:
         raise RuntimeError("El paquete 'mcp' no está instalado. Ejecuta: pip install -r requirements.txt")
     server = FastMCP("data-inventory-mcp")
     for tool in (mcp_tool_inspect_schema, mcp_tool_scan_pii_patterns, mcp_tool_read_vendor_registry,
                  mcp_tool_emit_ropa_entry, mcp_tool_list_cases, mcp_tool_audit_case, mcp_tool_check_consent,
-                 mcp_tool_ask_pims):
+                 mcp_tool_ask_pims, mcp_tool_process_map, mcp_tool_risk_matrix):
         server.tool()(tool)
     return server
 

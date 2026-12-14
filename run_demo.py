@@ -18,7 +18,7 @@ OUT_DIR = BASE_DIR / "out"
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Demo del Agente de Inventario de Datos")
+    parser = argparse.ArgumentParser(description="Demo del Agente de Inventario y Datos")
     parser.add_argument("--caso", help="id o archivo del caso (por defecto, todos)")
     parser.add_argument("--sin-llm", action="store_true")
     parser.add_argument("--sin-consentimiento", action="store_true")

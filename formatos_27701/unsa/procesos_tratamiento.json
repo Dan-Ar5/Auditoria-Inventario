@@ -1,0 +1,50 @@
+{
+  "formato": "Mapa de procesos de tratamiento de datos personales",
+  "control": "ISO/IEC 27701:2025 A.1.2.9 (registros del tratamiento) y A.1.5.4 (transferencias); modelado BPMN 2.0",
+  "organizacion": "Universidad Nacional de San Agustín de Arequipa (datos ficticios)",
+  "nota": "Cada proceso describe la ruta que siguen los datos personales: quién interviene (carril), qué hace (tarea), en qué tabla se guardan y a qué tercero se envían.",
+  "procesos": [
+    {"id": "admision", "nombre": "Admisión de postulantes", "responsable": "Dirección de Admisión", "pasos": [
+      {"nombre": "Inscribirse en línea", "actor": "Postulante", "tablas": []},
+      {"nombre": "Registrar datos del postulante", "actor": "Dirección de Admisión", "tablas": ["postulantes_admision"]},
+      {"nombre": "Rendir examen de admisión", "actor": "Postulante", "tablas": []},
+      {"nombre": "Publicar resultados", "actor": "Dirección de Admisión", "tablas": ["postulantes_admision"]}
+    ]},
+    {"id": "matricula", "nombre": "Matrícula de estudiantes", "responsable": "Oficina Universitaria de Registro Académico", "pasos": [
+      {"nombre": "Solicitar matrícula", "actor": "Estudiante", "tablas": []},
+      {"nombre": "Registrar matrícula y créditos", "actor": "Registro Académico", "tablas": ["estudiantes", "matriculas"]},
+      {"nombre": "Crear cuenta institucional", "actor": "Google Workspace for Education", "tablas": ["estudiantes"], "tercero": true},
+      {"nombre": "Reportar padrón a SUNEDU", "actor": "SUNEDU (entidad pública)", "tablas": ["estudiantes"], "tercero": true}
+    ]},
+    {"id": "notas", "nombre": "Registro y consulta de notas", "responsable": "Direcciones de Escuela", "pasos": [
+      {"nombre": "Registrar notas del curso", "actor": "Docente", "tablas": ["notas"]},
+      {"nombre": "Publicar en el aula virtual", "actor": "MoodleCloud", "tablas": ["usuarios_campus_virtual"], "tercero": true},
+      {"nombre": "Consultar notas", "actor": "Estudiante", "tablas": ["usuarios_campus_virtual"]}
+    ]},
+    {"id": "pagos", "nombre": "Pago de trámites académicos", "responsable": "Oficina de Tesorería", "pasos": [
+      {"nombre": "Solicitar trámite y pagar con tarjeta", "actor": "Estudiante", "tablas": []},
+      {"nombre": "Autorizar el cobro", "actor": "Niubiz (pasarela de pagos)", "tablas": ["pagos_tramites"], "tercero": true},
+      {"nombre": "Registrar y conciliar el pago", "actor": "Tesorería", "tablas": ["pagos_tramites"]}
+    ]},
+    {"id": "topico", "nombre": "Atención en el tópico de salud", "responsable": "Tópico universitario", "pasos": [
+      {"nombre": "Acudir al tópico", "actor": "Estudiante", "tablas": []},
+      {"nombre": "Registrar atención y diagnóstico", "actor": "Tópico", "tablas": ["topico_salud"]},
+      {"nombre": "Derivar a psicología", "actor": "Tópico", "tablas": ["topico_salud"]}
+    ]},
+    {"id": "acceso", "nombre": "Control de acceso biométrico al campus", "responsable": "Oficina de Seguridad Universitaria", "pasos": [
+      {"nombre": "Marcar huella en la puerta", "actor": "Estudiante o docente", "tablas": []},
+      {"nombre": "Registrar ingreso", "actor": "Seguridad Universitaria", "tablas": ["control_acceso"]},
+      {"nombre": "Sincronizar marcas en la nube", "actor": "ZKTeco Cloud", "tablas": ["control_acceso"], "tercero": true}
+    ]},
+    {"id": "bolsa", "nombre": "Bolsa de trabajo de egresados", "responsable": "Oficina de Seguimiento al Egresado", "pasos": [
+      {"nombre": "Inscribirse en la bolsa de trabajo", "actor": "Egresado", "tablas": []},
+      {"nombre": "Registrar al egresado", "actor": "Seguimiento al Egresado", "tablas": ["bolsa_trabajo_egresados"]},
+      {"nombre": "Enviar ofertas por correo masivo", "actor": "Mailchimp (no registrado)", "tablas": ["bolsa_trabajo_egresados"], "tercero": true}
+    ]},
+    {"id": "planilla", "nombre": "Pago de planilla docente", "responsable": "Oficina de Recursos Humanos", "pasos": [
+      {"nombre": "Registrar datos del docente", "actor": "Recursos Humanos", "tablas": ["docentes"]},
+      {"nombre": "Calcular planilla", "actor": "Recursos Humanos", "tablas": ["planilla_docentes"]},
+      {"nombre": "Enviar planilla al banco", "actor": "BCP – Telecrédito", "tablas": ["planilla_docentes"], "tercero": true}
+    ]}
+  ]
+}

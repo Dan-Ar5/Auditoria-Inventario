@@ -81,6 +81,12 @@ def _apply_formats(case: Dict[str, Any], base: Path) -> None:
     if formatos.get("ropa_vigente"):
         path = _inside(base, formatos["ropa_vigente"])
         case["ropa_base"] = list(case.get("ropa_base") or []) + json.loads(path.read_text(encoding="utf-8")).get("actividades", [])
+    if formatos.get("procesos"):
+        path = _inside(base, formatos["procesos"])
+        case["procesos"] = json.loads(path.read_text(encoding="utf-8")).get("procesos", [])
+    if formatos.get("controles"):
+        path = _inside(base, formatos["controles"])
+        case["controles"] = json.loads(path.read_text(encoding="utf-8")).get("controles", [])
 
 
 def normalize_case(data: Dict[str, Any], base: Path = CASES_DIR) -> Dict[str, Any]:

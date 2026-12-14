@@ -261,6 +261,7 @@ class DataInventoryAgent:
                     external_endpoints=spec.get("endpoints"),
                     consent_evidence=spec.get("evidencia_consentimiento_path"), case_info=info, rows=spec.get("filas")))
             result = self._case_result(case, records, db_uri, schema_name)
+            self._process_and_risk(case, result)
             pend = result["summary"]["pendientes"]
             self._emit("decision", "alerta" if pend else "ok",
                        f"{result['summary']['registrados']} registradas · {pend} al DPO",
@@ -269,6 +270,31 @@ class DataInventoryAgent:
         finally:
             self.mcp.schema_catalog, self.mcp.vendor_registry, self.purpose_catalog, self.known_activities = saved
             self._on_event = None
+
+    def _process_and_risk(self, case: Dict[str, Any], result: Dict[str, Any]) -> None:
+        """Sub-agentes de procesos (BPMN), riesgos y controles, sobre el inventario ya construido."""
+        from .procesos import build_processes
+        from .riesgos import evaluate
+
+        if not case.get("procesos"):
+            for step in ("procesos", "riesgos", "controles"):
+                self._emit(step, "omitido", "Este caso no tiene mapa de procesos")
+            result.update(procesos=[], riesgos={})
+            return
+        self._emit("procesos", "inicio", "Modelando las rutas de los datos en BPMN")
+        procs = build_processes(case["procesos"], result["assets"], result["organization"])
+        sens = sum(p["pasos_sensibles"] for p in procs)
+        self._emit("procesos", "alerta" if any(p["pasos_con_alerta"] for p in procs) else "ok",
+                   f"{len(procs)} procesos BPMN · {sens} pasos con datos sensibles", procesos=len(procs))
+        self._emit("riesgos", "inicio", "Evaluando probabilidad e impacto")
+        risk = evaluate(procs, result["assets"], case.get("controles", []))
+        high = risk["por_nivel"]["Alto"]
+        self._emit("riesgos", "alerta" if high else "ok",
+                   f"{len(risk['riesgos'])} riesgos · {high} altos", altos=high, total=len(risk["riesgos"]))
+        missing = risk["controles_por_estado"].get("falta", 0) + risk["controles_por_estado"].get("parcial", 0)
+        self._emit("controles", "alerta" if missing else "ok",
+                   f"{len(risk['controles_prioritarios'])} controles prioritarios por implementar", faltan=missing)
+        result.update(procesos=procs, riesgos=risk)
 
     def _case_result(self, case: Dict[str, Any], records: List[Dict[str, Any]], db_uri: str, schema: str) -> Dict[str, Any]:
         stamp = datetime.now(timezone.utc)

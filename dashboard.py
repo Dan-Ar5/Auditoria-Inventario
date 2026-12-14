@@ -1,5 +1,5 @@
 """
-Panel web local del Agente de Inventario de Datos (AGT-DATA-INV-01).
+Panel web local del Agente de Inventario y Datos (AGT-DATA-INV-01).
 
 Muestra en el navegador el inventario paso a paso (por tabla), el RoPA resultante y la cola del
 DPO para aprobar o rechazar. Solo usa la biblioteca estándar de Python.
@@ -75,6 +75,20 @@ class PanelHandler(BaseHTTPRequestHandler):
                         "pendientes": len(agent.hitl_queue.list_pending())})
         elif url.path == "/api/casos":
             self._json(list_cases(CASES_DIR))
+        elif url.path == "/api/bpmn":
+            query = parse_qs(url.query)
+            result = STATE["results"].get(query.get("id", [""])[0])
+            proc = next((p for p in (result or {}).get("procesos", []) if p["id"] == query.get("p", [""])[0]), None)
+            if not proc:
+                self._json({"error": "Proceso no encontrado en esta sesión."}, 404)
+                return
+            body = proc["bpmn"].encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/xml; charset=utf-8")
+            self.send_header("Content-Disposition", f'attachment; filename="{proc["id"]}.bpmn"')
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
         elif url.path == "/api/formatos":
             self._json(self._formats(parse_qs(url.query).get("caso", ["unsa"])[0]))
         elif url.path == "/api/pendientes":
@@ -231,7 +245,7 @@ class PanelHandler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Panel web del Agente de Inventario de Datos")
+    parser = argparse.ArgumentParser(description="Panel web del Agente de Inventario y Datos")
     parser.add_argument("--sin-llm", action="store_true", help="no usar Ollama")
     parser.add_argument("--sin-consentimiento", action="store_true", help="no consultar al Supervisor de Consentimientos")
     parser.add_argument("--puerto", type=int, default=8766)

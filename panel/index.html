@@ -263,6 +263,75 @@
   .tabs button { border-color: #D9C3C7 !important; color: var(--guinda-dark) !important; background: #fff !important; }
   .tabs button:hover { border-color: var(--blue) !important; }
   .tabs button.on { background: var(--blue) !important; color: #fff !important; }
+
+  /* paginación de 5 en 5 */
+  .pg-hide { display: none !important; }
+  .pager { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 4px 2px; font-size: 13px; color: var(--muted); }
+  .pg-ctr { display: flex; align-items: center; gap: 4px; }
+  .pager button { background: #fff; border: 1px solid #D9C3C7; color: var(--guinda-dark); font-weight: 600; font-size: 13px; min-width: 32px; height: 32px; padding: 0 9px; border-radius: 7px; }
+  .pager button:hover:not(:disabled) { border-color: var(--blue); background: var(--guinda-soft); }
+  .pager button:disabled { opacity: .35; cursor: default; }
+  .pager .pg-arrow { font-size: 18px; line-height: 1; }
+  .pager .pg-num.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .pager .pg-all { margin-left: 10px; background: var(--guinda-soft); border-color: var(--blue); color: var(--blue); }
+  /* recuadro flotante */
+  .tip { position: fixed; z-index: 50; max-width: 380px; background: #fff; border: 1px solid #D9C3C7; border-top: 3px solid var(--blue); border-radius: 9px;
+         box-shadow: 0 8px 26px rgba(40,20,25,.18); padding: 10px 14px 12px; font-size: 13px; color: var(--text); opacity: 0; pointer-events: none; transition: opacity .12s; }
+  .tip.show { opacity: 1; }
+  .tip h5 { margin: 0 0 6px; font-size: 13px; color: var(--blue); }
+  .tip ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+  .tip li { line-height: 1.4; } .tip li .tag { margin-bottom: 2px; }
+  .why-btn { display: inline-flex; align-items: center; gap: 5px; background: var(--guinda-soft); color: var(--blue); border: 1px solid #D9C3C7; border-radius: 99px; padding: 3px 10px; font-size: 12.5px; font-weight: 600; white-space: nowrap; cursor: help; }
+  .why-btn:hover, .why-btn:focus { border-color: var(--blue); outline: none; }
+  .why-btn svg { width: 14px; height: 14px; }
+  /* botones con ícono */
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-p, .btn-s { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; text-decoration: none; transition: background .15s, box-shadow .15s; }
+  .btn-p { background: var(--blue); color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+  .btn-p:hover { background: var(--guinda-dark); box-shadow: 0 3px 8px rgba(122,30,43,.28); }
+  .btn-s { background: #fff; color: var(--blue); border: 1.5px solid var(--blue); }
+  .btn-s:hover { background: var(--guinda-soft); }
+  .btn-p svg, .btn-s svg { width: 18px; height: 18px; flex: none; }
+  .legend .btn-s { margin-left: auto; padding: 6px 12px; font-size: 13px; }
+  /* selector de gráficos */
+  .cpick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 980px) { .cpick { grid-template-columns: repeat(2, 1fr); } }
+  .cp { position: relative; text-align: left; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 14px; font-weight: 400; color: var(--text); display: flex; flex-direction: column; gap: 1px; }
+  .cp:hover { border-color: #C99AA2; }
+  .cp .cp-t { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+  .cp b { font-size: 26px; line-height: 1.15; color: var(--ink); }
+  .cp .cp-s { font-size: 12.5px; color: var(--muted); }
+  .cp.on { border-color: var(--blue); background: var(--guinda-soft); box-shadow: 0 2px 8px rgba(122,30,43,.12); }
+  .cp.on .cp-t, .cp.on b { color: var(--blue); }
+  .cp.on::after { content: ""; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%) rotate(45deg); width: 14px; height: 14px; background: var(--guinda-soft); border-right: 1.5px solid var(--blue); border-bottom: 1.5px solid var(--blue); }
+  .cview { margin: 14px 0 18px; border: 1.5px solid var(--line); border-radius: 10px; padding: 16px 20px 14px; }
+  .cview h4 { margin: 0; font-size: 15px; color: var(--ink); }
+  .cview .cv-sub { margin: 2px 0 12px; font-size: 12.5px; color: var(--muted); }
+  .cview .brow { grid-template-columns: 250px 1fr 44px; font-size: 13.5px; margin: 8px 0; }
+  .cview .brow .trk { height: 18px; border-radius: 5px; } .cview .brow .fil { border-radius: 5px; }
+  .cview .brow .val { font-weight: 700; color: var(--ink); font-size: 14px; }
+  /* criterios de verificación */
+  .grid th small { display: block; font-weight: 400; font-size: 11px; color: var(--muted); text-transform: none; margin-top: 1px; }
+  .grid th b { color: var(--ink); font-size: 12.5px; }
+  .grid td { padding: 7px 8px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; border-radius: 99px; padding: 3px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .pill.bad { background: var(--bad-bg); color: var(--bad); }
+  .pill.na { background: #F1F2F4; color: #7C848F; font-weight: 400; }
+  .pill.wait { width: 20px; height: 20px; padding: 0; border: 2px dashed var(--line); }
+  .pill.run { width: 20px; height: 20px; padding: 0; border: 2px solid var(--blue); border-top-color: transparent; animation: spin .8s linear infinite; }
+  .pill i { font-style: normal; font-weight: 800; }
+  /* controles prioritarios */
+  .prio { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+  .pc { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 8px; padding: 9px 14px; }
+  .pc .pn { width: 30px; height: 30px; border-radius: 50%; background: var(--guinda-soft); color: var(--blue); font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 13.5px; }
+  .pc .pcode { font: 600 12px Consolas, monospace; color: var(--blue); }
+  .pc .pname { font-size: 14px; color: var(--ink); font-weight: 600; }
+  .pc .pprocs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .pc .pprocs span { font-size: 11.5px; background: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; color: var(--text); }
+  .pc .pred { text-align: right; } .pc .pred b { display: block; font-size: 20px; color: var(--ink); line-height: 1.1; } .pc .pred span { font-size: 11.5px; color: var(--muted); }
+  .cl { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+  .cl li { font-size: 12px; color: var(--text); } .cl b { font: 600 11.5px Consolas, monospace; color: var(--blue); margin-right: 4px; } .cl em { font-style: normal; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -317,7 +386,7 @@
     <div class="steps" id="steps"></div>
     <div class="now-line" id="nowLine">Elige la organización y pulsa Auditar.</div>
     <table class="grid">
-      <thead><tr><th>Tabla</th><th>Datos</th><th>Finalidad</th><th>Envíos</th><th>Consentimiento</th><th>Verificación</th><th>Decisión</th></tr></thead>
+      <thead><tr><th>Tabla</th><th><b>Datos</b><small>datos personales hallados</small></th><th><b>Finalidad</b><small>¿está declarada?</small></th><th><b>Envíos</b><small>¿hay contrato (DPA)?</small></th><th><b>Consentimiento</b><small>¿es válido?</small></th><th><b>Verificación</b><small>controles técnicos</small></th><th><b>Decisión</b><small>RoPA o DPO</small></th></tr></thead>
       <tbody id="grid"></tbody>
     </table>
   </section>
@@ -327,13 +396,13 @@
     <p class="sub">Una fila por actividad de tratamiento: dónde están los datos, cuáles son, para qué se usan, con qué base legal y a quién se envían.</p>
     <div class="totals" id="totals"></div>
     <table class="ropa">
-      <thead><tr><th>Dónde</th><th>Datos personales</th><th>Sensibilidad</th><th>Para qué</th><th>Base legal</th><th>Se envían a</th><th>Estado</th><th></th></tr></thead>
+      <thead><tr><th>Dónde</th><th>Datos personales</th><th>Sensibilidad</th><th>Para qué</th><th>Base legal</th><th>Se envían a</th><th>Estado</th><th>Observaciones</th></tr></thead>
       <tbody id="ropa"></tbody>
     </table>
     <h3 class="h3">Qué debe corregir la empresa</h3>
     <ol class="fix" id="fix"></ol>
     <div class="foot"><span class="ids" id="ids"></span>
-      <span><a class="link" id="pdf" target="_blank" href="#">Ver informe PDF</a><a class="link" id="dl" href="#">Descargar</a></span></div>
+      <span class="btns"><a class="btn-p" id="pdf" target="_blank" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>Ver informe PDF</a><a class="btn-s" id="dl" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Descargar PDF</a></span></div>
   </section>
 
   <section class="card hidden" id="procs">
@@ -345,13 +414,13 @@
       <span><i style="border-color:#C98A1E;background:#FBF1DC"></i>maneja datos sensibles</span>
       <span><i style="border-color:#B4501A;background:#FBEADF"></i>tiene observaciones</span>
       <span><i style="border-color:#C9D0D8;background:#F3E6D2"></i>carril de un tercero</span>
-      <span id="pinfo"></span><a class="link" id="pdl" href="#">Descargar .bpmn (abre en bpmn.io o Camunda)</a></div>
+      <span id="pinfo"></span><a class="btn-s" id="pdl" href="#" title="Se abre en bpmn.io o Camunda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Descargar .bpmn</a></div>
   </section>
 
   <section class="card hidden" id="risk">
     <h2>Riesgos y controles mitigadores</h2>
     <p class="sub">Probabilidad × impacto (1 a 5) por proceso y amenaza; la evidencia sale del inventario. Los controles vienen del catálogo ISO/IEC 27701 / 27002.</p>
-    <div class="charts" id="charts"></div>
+    <div class="cpick" id="cpick"></div><div class="cview" id="cview"></div>
     <div class="riskwrap">
       <div><div class="heat" id="heat"></div><div class="heat-cap">Impacto → · ↑ Probabilidad · clic en una celda para filtrar</div></div>
       <div>
@@ -361,7 +430,7 @@
       </div>
     </div>
     <h3 class="h3">Controles prioritarios por implementar</h3>
-    <ol class="prio" id="prio"></ol>
+    <div class="prio" id="prio"></div>
   </section>
 
   <section class="card">
@@ -382,6 +451,7 @@
 </div>
 <button class="chatbtn" id="chatBtn">Asistente</button>
 <div class="toast" id="toast"></div>
+<div class="tip" id="tip"></div>
 
 <script>
 const $ = (s) => document.querySelector(s);
@@ -416,11 +486,23 @@ function buildGrid(tables) {
   const body = $("#grid"); body.textContent = ""; cells = {};
   for (const t of tables) {
     const tr = el("tr"); tr.append(el("td", "tname", t)); cells[t] = {};
-    for (const c of COLS) { const td = el("td"); const ic = el("span", "ic wait"); const sm = el("span", "sm"); td.append(ic, sm); tr.append(td); cells[t][c] = { ic, sm }; }
+    for (const c of COLS) { const td = el("td"); const ic = el("span", "pill wait"); td.append(ic); tr.append(td); cells[t][c] = { ic }; }
     body.append(tr);
   }
 }
-const setCell = (t, c, s, note) => { const x = cells[t] && cells[t][c]; if (!x) return; icon(x.ic, s); x.sm.textContent = note || ""; };
+const CELL_TXT = {
+  clasificacion: { ok: "", bad: "", na: "Ninguno" }, proposito: { ok: "Declarada", bad: "Falta", na: "No aplica" },
+  transferencias: { ok: "Correcto", bad: "Sin DPA", na: "Sin envíos" }, consentimiento: { ok: "Válido", bad: "No válido", na: "No requiere" },
+  guardas: { ok: "Correcto", bad: "Observado", na: "No aplica" }, resultado: { ok: "RoPA", bad: "Al DPO", na: "—" },
+};
+const setCell = (t, c, s, note) => {
+  const x = cells[t] && cells[t][c]; if (!x) return;
+  x.ic.className = "pill " + s; x.ic.textContent = "";
+  if (s === "run" || s === "wait") return;
+  const txt = note || (CELL_TXT[c] || {})[s] || "";
+  if (s !== "na") x.ic.append(el("i", null, s === "ok" ? "✓" : "!"));
+  x.ic.append(document.createTextNode(txt));
+};
 
 function onEvent(ev) {
   const t = ev.activo, d = ev.datos || {}, st = ev.estado;
@@ -432,24 +514,54 @@ function onEvent(ev) {
   }
   switch (ev.paso) {
     case "esquema": if (st !== "inicio") buildGrid(d.tablas || []); break;
-    case "clasificacion": setCell(t, "clasificacion", st === "inicio" ? "run" : (d.sensibilidad === "Crítica" ? "bad" : "ok"), st === "inicio" ? "" : String(d.campos)); break;
-    case "proposito": setCell(t, "proposito", s, st === "alerta" ? "falta" : ""); break;
-    case "transferencias": setCell(t, "transferencias", s, st === "alerta" ? "sin DPA" : ""); break;
-    case "consentimiento": setCell(t, "consentimiento", s, st === "alerta" ? (/evidencia/i.test(ev.detalle) ? "sin prueba" : "no válido") : ""); break;
+    case "clasificacion": setCell(t, "clasificacion", st === "inicio" ? "run" : (!d.campos ? "na" : d.sensibilidad === "Crítica" ? "bad" : "ok"), st === "inicio" || !d.campos ? "" : `${d.campos} dato${d.campos === 1 ? "" : "s"}`); break;
+    case "proposito": setCell(t, "proposito", s); break;
+    case "transferencias": setCell(t, "transferencias", s); break;
+    case "consentimiento": setCell(t, "consentimiento", s, st === "alerta" ? (/evidencia/i.test(ev.detalle) ? "Sin prueba" : "No válido") : ""); break;
     case "guardas": setCell(t, "guardas", s, ""); break;
-    case "resultado": setCell(t, "resultado", st === "ok" ? "ok" : "bad", st === "ok" ? "RoPA" : "DPO"); break;
+    case "resultado": setCell(t, "resultado", st === "ok" ? "ok" : "bad"); break;
   }
 }
 
-function capTable(table, mainRows, cols, label) {
-  table.classList.add("capped"); table.classList.remove("showall");
-  const extra = mainRows.length - 10;
-  if (extra <= 0) return;
-  const tr = el("tr", "more-row"), td = el("td"); td.colSpan = cols;
-  const b = el("button", null, `Ver ${extra} ${label} más`);
-  b.onclick = () => { const all = table.classList.toggle("showall"); b.textContent = all ? "Mostrar solo 10" : `Ver ${extra} ${label} más`; };
-  td.append(b); tr.append(td); (table.tBodies[0] || table).append(tr);
+function pager(holder, groups, label, todos, per = 5) {
+  if (holder._nav) holder._nav.remove();
+  const n = groups.length, pages = Math.ceil(n / per); let page = 0, all = false;
+  const nav = el("div", "pager"); holder.after(nav); holder._nav = nav;
+  const draw = () => {
+    groups.forEach((g, i) => { const vis = all || (i >= page * per && i < (page + 1) * per); for (const e of g) e.classList.toggle("pg-hide", !vis); });
+    nav.textContent = ""; nav.classList.toggle("hidden", n <= per); if (n <= per) return;
+    nav.append(el("span", "pg-info", all ? `Mostrando ${todos === "todas" ? "las" : "los"} ${n} ${label}` : `${page * per + 1}–${Math.min(n, (page + 1) * per)} de ${n} ${label}`));
+    const ctr = el("div", "pg-ctr");
+    if (!all) {
+      const prev = el("button", "pg-arrow", "‹"); prev.title = "Anteriores"; prev.disabled = page === 0; prev.onclick = () => { page--; draw(); };
+      ctr.append(prev);
+      for (let p = 0; p < pages; p++) { const b = el("button", "pg-num" + (p === page ? " on" : ""), String(p + 1)); b.onclick = () => { page = p; draw(); }; ctr.append(b); }
+      const next = el("button", "pg-arrow", "›"); next.title = "Siguientes"; next.disabled = page === pages - 1; next.onclick = () => { page++; draw(); };
+      ctr.append(next);
+    }
+    const tog = el("button", "pg-all", all ? "Ver de 5 en 5" : `Ver ${todos} (${n})`); tog.onclick = () => { all = !all; page = 0; draw(); };
+    ctr.append(tog); nav.append(ctr);
+  };
+  draw();
 }
+
+const tipBox = () => $("#tip");
+function hideTip() { tipBox().classList.remove("show"); }
+function attachTip(target, build) {
+  const show = () => {
+    if (!target.offsetParent) return;
+    const tip = tipBox(); tip.textContent = ""; build(tip); tip.classList.add("show");
+    const r = target.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = Math.min(r.right - tw, window.innerWidth - tw - 10); if (left < 10) left = 10;
+    let top = r.bottom + 8; if (top + th > window.innerHeight - 10) top = r.top - th - 8;
+    tip.style.left = `${left}px`; tip.style.top = `${top}px`;
+  };
+  target.addEventListener("mouseenter", show); target.addEventListener("focus", show);
+  target.addEventListener("mouseleave", hideTip); target.addEventListener("blur", hideTip);
+  target.addEventListener("click", (e) => { e.preventDefault(); tipBox().classList.contains("show") ? hideTip() : show(); });
+}
+window.addEventListener("scroll", hideTip, { passive: true });
+const INFO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>';
 
 function render(r) {
   $("#res").classList.remove("hidden");
@@ -474,17 +586,18 @@ function render(r) {
     const btnTd = el("td");
     const purpose = c["A.1.2.2_purpose"] === "No declarado" ? "no declarada" : c["A.1.2.2_purpose"];
     tr.append(el("td", "tname", a.source.table), datos, sensTd, el("td", null, purpose), el("td", null, c["A.1.2.2_base_legal"]), env, estado, btnTd);
-    const idx = body.querySelectorAll("tr:not(.why)").length;
-    if (idx >= 10) tr.classList.add("extra");
     body.append(tr);
     if (a.findings.length) {
-      const why = el("tr", "why hidden" + (tr.classList.contains("extra") ? " extra" : "")), td = el("td"); td.colSpan = 8;
-      const ul = el("ul"); for (const f of a.findings) { const li = el("li"); li.append(tag(f.codigo), document.createTextNode(" " + f.detalle)); ul.append(li); }
-      td.append(ul); why.append(td); body.append(why);
-      const b = el("button", "more", "por qué"); b.onclick = () => why.classList.toggle("hidden"); btnTd.append(b);
+      const b = el("button", "why-btn"); b.innerHTML = INFO_ICON; b.append(document.createTextNode(`${a.findings.length} motivo${a.findings.length === 1 ? "" : "s"}`));
+      attachTip(b, (tip) => {
+        tip.append(el("h5", null, `Por qué «${a.source.table}» va al DPO`));
+        const ul = el("ul"); for (const f of a.findings) { const li = el("li"); li.append(tag(f.codigo), el("div", null, f.detalle)); ul.append(li); }
+        tip.append(ul);
+      });
+      btnTd.append(b);
     }
   }
-  capTable(body.closest("table"), [...body.querySelectorAll("tr:not(.why)")], 8, "tablas");
+  pager(body.closest("table"), [...body.children].map((x) => [x]), "tablas", "todas");
   const fix = $("#fix"); fix.textContent = "";
   for (const a of (r.corrective_actions || []).slice(0, 3)) fix.append(el("li", null, a));
   $("#ids").textContent = r.audit_id;
@@ -506,10 +619,9 @@ async function cola(items) {
     yes.onclick = () => decidir(it.ticket, "aprobar", nota.value); no.onclick = () => decidir(it.ticket, "rechazar", nota.value);
     wrap.append(nota, yes, no); act.append(wrap);
     tr.append(el("td", "tname", it.activo.replace(/^(public|main)\./, "")), el("td", null, it.organizacion), motivos, act);
-    if (tb.children.length >= 10) tr.classList.add("extra");
     tb.append(tr);
   }
-  t.append(tb); box.append(t); capTable(t, items, 4, "pendientes");
+  t.append(tb); box.append(t); pager(t, [...tb.children].map((x) => [x]), "pendientes", "todos");
 }
 
 async function decidir(ticket, accion, nota) {
@@ -582,8 +694,8 @@ function renderProcs(r) {
 let riskState = { r: null, cell: null };
 const LVL_COLOR = { Alto: "#C2531B", Medio: "#D99A2B", Bajo: "#3E8E5C" };
 function heatColor(score) { return score >= 15 ? "#F2B9A0" : score >= 7 ? "#F8E0A6" : "#CDE8D6"; }
-function bars(title, rows, max) {
-  const c = el("div", "chart"); c.append(el("h4", null, title));
+function bars(title, rows, max, sub) {
+  const c = el("div", "chart"); c.append(el("h4", null, title)); if (sub) c.append(el("p", "cv-sub", sub));
   const m = max || Math.max(1, ...rows.map((x) => x[1]));
   for (const [lab, val, color] of rows) {
     const row = el("div", "brow"), trk = el("div", "trk"), fil = el("div", "fil");
@@ -600,12 +712,29 @@ function renderRisk(r) {
   for (const a of r.assets) for (const i of a.pii_detected) sens[i.sensitivity] = (sens[i.sensitivity] || 0) + 1;
   const byProc = {};
   for (const x of rk.riesgos) byProc[x.proceso] = Math.max(byProc[x.proceso] || 0, x.puntaje);
-  const ch = $("#charts"); ch.textContent = "";
-  ch.append(bars("Datos personales por sensibilidad", [["Crítica", sens["Crítica"], "#C2531B"], ["Alta", sens["Alta"], "#D99A2B"], ["Media", sens["Media"], "#8A93A1"], ["Baja", sens["Baja"], "#B9C0C8"]]));
-  ch.append(bars("Riesgos por nivel", [["Alto", rk.por_nivel.Alto, LVL_COLOR.Alto], ["Medio", rk.por_nivel.Medio, LVL_COLOR.Medio], ["Bajo", rk.por_nivel.Bajo, LVL_COLOR.Bajo]]));
-  ch.append(bars("Riesgo máximo por proceso (P×I)", Object.entries(byProc).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, v, v >= 15 ? LVL_COLOR.Alto : v >= 7 ? LVL_COLOR.Medio : LVL_COLOR.Bajo]), 25));
   const cs = rk.controles_por_estado || {};
-  ch.append(bars("Controles de la organización", [["Implementado", cs.implementado || 0, "#3E8E5C"], ["Parcial", cs.parcial || 0, "#D99A2B"], ["Falta", cs.falta || 0, "#C2531B"]]));
+  const totalPii = Object.values(sens).reduce((x, y) => x + y, 0);
+  const procs = Object.entries(byProc).sort((a, b) => b[1] - a[1]);
+  const CHARTS = [
+    { t: "Sensibilidad", n: totalPii, s: "datos personales",
+      draw: () => bars("Datos personales por sensibilidad", [["Crítica", sens["Crítica"], "#C2531B"], ["Alta", sens["Alta"], "#D99A2B"], ["Media", sens["Media"], "#8A93A1"], ["Baja", sens["Baja"], "#B9C0C8"]], 0, "Cuántos de los datos personales encontrados son de cada nivel de sensibilidad.") },
+    { t: "Riesgos", n: rk.por_nivel.Alto, s: `riesgos altos de ${rk.riesgos.length}`,
+      draw: () => bars("Riesgos por nivel", [["Alto", rk.por_nivel.Alto, LVL_COLOR.Alto], ["Medio", rk.por_nivel.Medio, LVL_COLOR.Medio], ["Bajo", rk.por_nivel.Bajo, LVL_COLOR.Bajo]], 0, "Alto: 15 a 25 · Medio: 7 a 14 · Bajo: 1 a 6 (probabilidad × impacto).") },
+    { t: "Procesos", n: procs.length ? procs[0][1] : 0, s: `riesgo máximo · ${procs.length} procesos`,
+      draw: () => bars("Riesgo máximo por proceso (P×I)", procs.map(([k, v]) => [k, v, v >= 15 ? LVL_COLOR.Alto : v >= 7 ? LVL_COLOR.Medio : LVL_COLOR.Bajo]), 25, "El riesgo más alto que tiene cada proceso; el máximo posible es 25.") },
+    { t: "Controles", n: cs.falta || 0, s: `controles faltan de ${(cs.implementado || 0) + (cs.parcial || 0) + (cs.falta || 0)}`,
+      draw: () => bars("Controles de la organización", [["Implementado", cs.implementado || 0, "#3E8E5C"], ["Parcial", cs.parcial || 0, "#D99A2B"], ["Falta", cs.falta || 0, "#C2531B"]], 0, "Estado de los controles ISO/IEC 27701 / 27002 del catálogo de la organización.") },
+  ];
+  const pick = $("#cpick"), view = $("#cview"); pick.textContent = "";
+  const choose = (i) => {
+    [...pick.children].forEach((b, j) => b.classList.toggle("on", i === j));
+    view.textContent = ""; const c = CHARTS[i].draw(); view.append(...c.childNodes);
+  };
+  CHARTS.forEach((c, i) => {
+    const b = el("button", "cp"); b.append(el("span", "cp-t", c.t), el("b", null, String(c.n)), el("span", "cp-s", c.s));
+    b.onclick = () => choose(i); pick.append(b);
+  });
+  choose(1);
   // mapa de calor
   const heat = $("#heat"); heat.textContent = "";
   for (let pr = 5; pr >= 1; pr--) {
@@ -624,7 +753,16 @@ function renderRisk(r) {
   $("#fReset").onclick = () => { fp.value = ""; $("#fNivel").value = ""; riskState.cell = null; drawRiskTable(); };
   drawRiskTable();
   const pr = $("#prio"); pr.textContent = "";
-  for (const c of rk.controles_prioritarios || []) pr.append(el("li", null, `${c.control} (${c.estado}) · reduce ${c.riesgos} riesgos en: ${c.procesos.join(", ")}`));
+  (rk.controles_prioritarios || []).forEach((c, i) => {
+    const m = /^(ISO\/IEC [\d]+:\d{4} [A-Z]?[\d.]+(?: \/ [A-Z]?[\d.]+)*)\s+(.*)$/.exec(c.control) || [null, "", c.control];
+    const card = el("div", "pc"), mid = el("div"), top = el("div");
+    top.append(el("div", "pcode", m[1]), el("span", "pname", m[2] + " "), el("span", "tag " + (c.estado === "falta" ? "bad" : "warn"), c.estado === "falta" ? "Falta" : "Parcial"));
+    const pp = el("div", "pprocs"); for (const p of c.procesos) pp.append(el("span", null, p));
+    mid.append(top, pp);
+    const red = el("div", "pred"); red.append(el("b", null, String(c.riesgos)), el("span", null, "riesgos que reduce"));
+    card.append(el("span", "pn", String(i + 1)), mid, red); pr.append(card);
+  });
+  pager(pr, [...pr.children].map((x) => [x]), "controles", "todos");
 }
 function drawRiskTable() {
   const rk = riskState.r; if (!rk) return;
@@ -635,13 +773,21 @@ function drawRiskTable() {
   for (const x of rows) {
     const tr = el("tr"), am = el("td"); am.append(el("div", null, x.amenaza), el("div", "ctl", x.motivo));
     const lv = el("td"); lv.append(el("span", "lvl " + x.nivel, x.nivel));
-    const ctl = el("td", "ctl", x.controles_recomendados.length ? x.controles_recomendados.join("; ") : "—");
+    const ctl = el("td");
+    if (x.controles_recomendados.length) {
+      const ul = el("ul", "cl");
+      for (const c of x.controles_recomendados) {
+        const m = /^ISO\/IEC ([\d]+):\d{4} ([A-Z]?[\d.]+(?: \/ [A-Z]?[\d.]+)*)\s+(.*?)(\s\((parcial|falta)\))?$/.exec(c);
+        const li = el("li"); if (m) li.append(el("b", null, `${m[1]} ${m[2]}`), document.createTextNode(m[3]), el("em", null, m[5] ? ` · ${m[5]}` : "")); else li.textContent = c;
+        ul.append(li);
+      }
+      ctl.append(ul);
+    } else ctl.textContent = "—";
     const rs = el("td"); rs.append(el("span", "lvl " + x.residual_nivel, `${x.residual_puntaje} · ${x.residual_nivel}`));
     tr.append(el("td", null, x.proceso), am, el("td", null, `${x.probabilidad}×${x.impacto}=${x.puntaje}`), lv, ctl, rs);
-    if (body.children.length >= 10) tr.classList.add("extra");
     body.append(tr);
   }
-  capTable(body.closest("table"), rows, 6, "riesgos");
+  pager(body.closest("table"), [...body.children].map((x) => [x]), "riesgos", "todos");
   $("#fCount").textContent = `${rows.length} de ${rk.riesgos.length} riesgos`;
 }
 

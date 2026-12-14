@@ -59,7 +59,7 @@ ol.fix { margin: 4px 0 0; padding-left: 20px; } ol.fix li { margin-bottom: 3px; 
 .sign div { flex: 1; border-top: 1px solid #8A93A1; padding-top: 5px; font-size: 9pt; color: #6E7887; }
 .small { font-size: 8.5pt; color: #6E7887; }
 .foot { margin-top: 18px; font-size: 8pt; color: #8A93A1; text-align: center; }
-.print { position: fixed; top: 14px; right: 14px; background: #2D6AA3; color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+.print { position: fixed; bottom: 18px; right: 18px; padding: 11px 20px !important; font-size: 15px !important; background: #7A1E2B; box-shadow: 0 2px 8px rgba(0,0,0,.2); color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; }
 @media print { .print { display: none; } }
 """
 
@@ -124,7 +124,7 @@ def _asset_block(a: Dict[str, Any]) -> str:
     return "".join(parts)
 
 
-def render_html(result: Dict[str, Any], print_button: bool = False) -> str:
+def render_html(result: Dict[str, Any], print_button: bool = False, auto_print: bool = False) -> str:
     s = summarize(result)
     assets: List[Dict[str, Any]] = result["assets"]
     kpis = [(s["activos"], "tablas inventariadas", False), (s["campos_pii"], "datos personales encontrados", False),
@@ -144,7 +144,9 @@ def render_html(result: Dict[str, Any], print_button: bool = False) -> str:
               if pending else '<div class="review">No hay actividades pendientes de decisión.</div>')
     consent_note = ("Verificación de consentimiento: Supervisor de Consentimientos (AGT-CONSENT-01), consultado sin modificarlo."
                     if result.get("consent_agent") else "Verificación de consentimiento: no disponible en esta ejecución.")
-    button = '<button class="print" onclick="window.print()">Guardar como PDF</button>' if print_button else ""
+    button = ('<button class="print" onclick="window.print()">Guardar como PDF</button>'
+              + ('<script>window.addEventListener("load", () => setTimeout(() => window.print(), 300));</script>' if auto_print else "")
+              ) if print_button else ""
     return f"""<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Inventario {_e(result['organization'])}</title>
 <style>{CSS}</style></head><body>{button}
 <div class="band"><div><h1>Inventario de datos personales (RoPA)</h1>

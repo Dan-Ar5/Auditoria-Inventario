@@ -201,7 +201,8 @@ class PanelHandler(BaseHTTPRequestHandler):
             body, ctype = target.read_bytes(), "application/pdf"
             disposition = f'{"attachment" if download else "inline"}; filename="{name}"'
         except (RuntimeError, OSError, subprocess.SubprocessError):
-            body, ctype = render_html(result, print_button=True).encode("utf-8"), "text/html; charset=utf-8"
+            # Sin navegador en el servidor (p. ej., Render): se entrega el informe en HTML para guardarlo como PDF desde el navegador.
+            body, ctype = render_html(result, print_button=True, auto_print=download).encode("utf-8"), "text/html; charset=utf-8"
             disposition = "inline"
         self.send_response(200)
         self.send_header("Content-Type", ctype)

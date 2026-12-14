@@ -6,18 +6,23 @@
 <title>Inventario de Datos</title>
 <style>
   :root {
-    --bg: #F1F3F5; --card: #FFFFFF; --ink: #1D2733; --text: #3A4553; --muted: #6B7582; --line: #DFE3E8; --soft: #F7F8FA;
-    --blue: #2B63A0; --ok: #2E7A4F; --ok-bg: #E4F2E9; --bad: #B4501A; --bad-bg: #FBEADF; --dpo: #6A4A9E; --dpo-bg: #EFE9F8;
+    --bg: #F3F1EF; --card: #FFFFFF; --ink: #24272C; --text: #3C4048; --muted: #6E717A; --line: #E2DEDA; --soft: #F8F6F4;
+    --blue: #7A1E2B; --guinda-dark: #5E1420; --guinda-soft: #F5E8EA; --gold: #B38A2E;
+    --ok: #2E7A4F; --ok-bg: #E4F2E9; --bad: #B4501A; --bad-bg: #FBEADF; --dpo: #36557A; --dpo-bg: #E6EDF5;
     --warn: #8A5A0B; --warn-bg: #FBF1DC; --na: #9AA3AE;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 14.5px/1.45 "Segoe UI", system-ui, Arial, sans-serif; }
-  header { background: var(--ink); color: #F3F5F7; padding: 12px 28px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  header { background: var(--guinda-dark); color: #F7F1F1; border-bottom: 3px solid var(--gold); padding: 10px 24px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
   header h1 { margin: 0; font-size: 18px; font-weight: 600; }
-  .st { margin-left: auto; display: flex; gap: 18px; font-size: 13px; color: #C7CED8; }
+  .st { margin-left: auto; display: flex; gap: 18px; font-size: 13px; color: #E8D9DB; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .mark { border: 1.5px solid var(--gold); color: #F3E3B5; font-weight: 700; letter-spacing: 1.5px; font-size: 13px; padding: 5px 8px; border-radius: 3px; }
+  .subt { font-size: 12px; color: #E2CDD0; margin-top: 1px; }
   .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #77808C; }
   .dot.on { background: #63C08A; } .dot.warn { background: #E59A55; }
-  main { max-width: 1180px; margin: 0 auto; padding: 20px 20px 48px; display: grid; gap: 16px; }
+  .layout { max-width: 1640px; margin: 0 auto; padding: 0 16px; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+  main { padding: 18px 0 48px; display: grid; gap: 16px; min-width: 0; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
   h2 { margin: 0 0 12px; font-size: 15px; color: var(--ink); font-weight: 600; }
   button { font: inherit; border: 0; border-radius: 7px; padding: 8px 16px; cursor: pointer; font-weight: 600; }
@@ -27,7 +32,8 @@
   .bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   select { font: inherit; font-size: 15px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--soft); color: var(--ink); min-width: 260px; }
   .go { background: var(--blue); color: #fff; font-size: 15px; padding: 10px 26px; }
-  .go:disabled { background: #9DB3CB; cursor: wait; }
+  .go:hover { background: var(--guinda-dark); }
+  .go:disabled { background: #C8A3A9; cursor: wait; }
   .chips { display: flex; gap: 6px; flex-wrap: wrap; }
   .chip { font: 12px Consolas, monospace; background: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 2px 7px; color: var(--ink); }
   .ghost { background: none; color: var(--muted); font-weight: 400; font-size: 13px; padding: 4px 6px; margin-left: auto; }
@@ -40,7 +46,7 @@
   .step:first-child::before { display: none; }
   .step.done::before, .step.now::before { background: var(--blue); }
   .circle { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--line); background: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; color: var(--muted); z-index: 1; }
-  .step.now .circle { border-color: var(--blue); color: var(--blue); box-shadow: 0 0 0 4px #DCE7F4; }
+  .step.now .circle { border-color: var(--blue); color: var(--blue); box-shadow: 0 0 0 4px #F1DDE0; }
   .step.done .circle { background: var(--blue); border-color: var(--blue); color: #fff; }
   .step.now { color: var(--ink); font-weight: 600; }
   .now-line { font-size: 13px; color: var(--muted); margin: -6px 0 12px; min-height: 18px; }
@@ -89,13 +95,13 @@
   .yes { background: var(--ok); color: #fff; padding: 6px 12px; } .no { background: var(--bad); color: #fff; padding: 6px 12px; }
   .acts { display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
   .empty { color: var(--muted); text-align: center; padding: 14px 0 4px; }
-  .toast { position: fixed; right: 20px; bottom: 20px; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 20px; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .3s; pointer-events: none; }
   .toast.show { opacity: 1; }
   /* PIMS */
   .pims { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
   .pims b { color: var(--ink); font-weight: 600; margin-right: 4px; }
   .ag { border: 1px solid var(--line); border-radius: 99px; padding: 2px 9px; background: #fff; color: var(--muted); white-space: nowrap; }
-  .ag.me { border-color: var(--blue); background: #E7EFF8; color: var(--blue); font-weight: 600; }
+  .ag.me { border-color: var(--blue); background: var(--guinda-soft); color: var(--blue); font-weight: 600; }
   .ag.on { border-color: #9BCBAE; background: var(--ok-bg); color: var(--ok); }
   .fmt { margin-top: 12px; display: grid; gap: 8px; }
   .fmt details { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--soft); }
@@ -139,14 +145,44 @@
   .lvl.Alto { background: #F6D2C0; color: #9A3B10; } .lvl.Medio { background: #FBEBC9; color: #8A5A0B; } .lvl.Bajo { background: var(--ok-bg); color: var(--ok); }
   .ctl { font-size: 12px; color: var(--muted); }
   .prio { margin: 6px 0 0; padding-left: 20px; font-size: 13.5px; } .prio li { margin-bottom: 4px; }
+  /* asistente (chat lateral) */
+  .chat { position: sticky; top: 12px; margin-top: 18px; height: calc(100vh - 24px); display: flex; flex-direction: column;
+          background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .chead { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--soft); }
+  .chead b { display: block; color: var(--ink); font-size: 14px; } .chead span { font-size: 12px; color: var(--muted); }
+  .chead .cclose { margin-left: auto; display: none; }
+  .cmsgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 92%; padding: 9px 12px; border-radius: 10px; font-size: 13.6px; line-height: 1.45; white-space: pre-wrap; }
+  .msg.bot { background: var(--soft); border: 1px solid var(--line); align-self: flex-start; border-top-left-radius: 3px; }
+  .msg.user { background: var(--guinda-soft); color: var(--guinda-dark); align-self: flex-end; border-top-right-radius: 3px; }
+  .msg .src { margin-top: 6px; font-size: 11.5px; color: var(--muted); white-space: normal; }
+  .msg.wait { color: var(--muted); font-style: italic; }
+  .chat .sug { padding: 0 12px 8px; margin: 0; }
+  .cinput { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); }
+  .cinput input { flex: 1; font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--soft); }
+  .cinput .go { width: auto; margin: 0; padding: 8px 14px; font-size: 14px; }
+  .chatbtn { display: none; position: fixed; right: 16px; bottom: 16px; z-index: 21; background: var(--blue); color: #fff; border-radius: 22px; padding: 10px 18px; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+  @media (max-width: 1250px) {
+    .layout { grid-template-columns: 1fr; }
+    .chat { position: fixed; right: 12px; bottom: 70px; top: auto; margin: 0; z-index: 20; width: min(400px, calc(100vw - 24px));
+            height: min(620px, calc(100vh - 100px)); display: none; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+    .chat.open { display: flex; } .chatbtn { display: block; } .chead .cclose { display: inline-block; }
+  }
+  /* listas largas: 10 visibles */
+  table.capped:not(.showall) tr.extra { display: none; }
+  tr.more-row td { text-align: center; padding: 8px; background: var(--soft); }
+  tr.more-row button { background: none; color: var(--blue); font-size: 13px; padding: 2px 8px; }
 </style>
 </head>
 <body>
 <header>
-  <h1>PIMS · Agente de Inventario y Datos</h1>
+  <div class="brand"><span class="mark">UNSA</span>
+    <div><h1>PIMS · Agente de Inventario y Datos</h1>
+      <div class="subt">Universidad Nacional de San Agustín de Arequipa · proyecto académico de Auditoría de Sistemas · datos ficticios</div></div></div>
   <div class="st" id="st"></div>
 </header>
 
+<div class="layout">
 <main>
   <section class="card">
     <div class="bar">
@@ -199,7 +235,7 @@
     <p class="sub">Cada proceso de la organización modelado en BPMN 2.0: quién interviene (carriles), qué hace (tareas) y en qué tabla quedan los datos.</p>
     <div class="tabs" id="ptabs"></div>
     <div class="bpmn" id="pview"></div>
-    <div class="legend"><span><i style="border-color:#2B63A0;background:#fff"></i>tarea</span>
+    <div class="legend"><span><i style="border-color:#4A5260;background:#fff"></i>tarea</span>
       <span><i style="border-color:#C98A1E;background:#FBF1DC"></i>maneja datos sensibles</span>
       <span><i style="border-color:#B4501A;background:#FBEADF"></i>tiene observaciones</span>
       <span><i style="border-color:#C9D0D8;background:#F3E6D2"></i>carril de un tercero</span>
@@ -222,19 +258,21 @@
     <ol class="prio" id="prio"></ol>
   </section>
 
-  <section class="card hidden" id="qa">
-    <h2>Pregúntale al PIMS</h2>
-    <p class="sub">Responde con lo que encontró el agente en el inventario; no inventa datos.</p>
-    <div class="ask"><input id="pregunta" placeholder="Ej.: ¿Qué datos sensibles tiene la organización?"><button class="go" id="btnAsk" style="width:auto;margin:0">Preguntar</button></div>
-    <div class="sug" id="sug"></div>
-    <div class="answer hidden" id="answer"></div>
-  </section>
-
   <section class="card">
     <h2>Pendientes del DPO</h2>
     <div id="cola"></div>
   </section>
 </main>
+
+<aside class="chat" id="chat">
+  <div class="chead"><div><b>Asistente del agente</b><span>Responde solo con lo que encontró en la auditoría</span></div>
+    <button class="ghost cclose" id="chatClose">Cerrar</button></div>
+  <div class="cmsgs" id="cmsgs"></div>
+  <div class="sug" id="sug"></div>
+  <div class="cinput"><input id="pregunta" placeholder="Escribe tu pregunta…"><button class="go" id="btnAsk">Enviar</button></div>
+</aside>
+</div>
+<button class="chatbtn" id="chatBtn">Asistente</button>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -295,6 +333,16 @@ function onEvent(ev) {
   }
 }
 
+function capTable(table, mainRows, cols, label) {
+  table.classList.add("capped"); table.classList.remove("showall");
+  const extra = mainRows.length - 10;
+  if (extra <= 0) return;
+  const tr = el("tr", "more-row"), td = el("td"); td.colSpan = cols;
+  const b = el("button", null, `Ver ${extra} ${label} más`);
+  b.onclick = () => { const all = table.classList.toggle("showall"); b.textContent = all ? "Mostrar solo 10" : `Ver ${extra} ${label} más`; };
+  td.append(b); tr.append(td); (table.tBodies[0] || table).append(tr);
+}
+
 function render(r) {
   $("#res").classList.remove("hidden");
   const s = r.summary;
@@ -318,14 +366,17 @@ function render(r) {
     const btnTd = el("td");
     const purpose = c["A.1.2.2_purpose"] === "No declarado" ? "no declarada" : c["A.1.2.2_purpose"];
     tr.append(el("td", "tname", a.source.table), datos, sensTd, el("td", null, purpose), el("td", null, c["A.1.2.2_base_legal"]), env, estado, btnTd);
+    const idx = body.querySelectorAll("tr:not(.why)").length;
+    if (idx >= 10) tr.classList.add("extra");
     body.append(tr);
     if (a.findings.length) {
-      const why = el("tr", "why hidden"), td = el("td"); td.colSpan = 8;
+      const why = el("tr", "why hidden" + (tr.classList.contains("extra") ? " extra" : "")), td = el("td"); td.colSpan = 8;
       const ul = el("ul"); for (const f of a.findings) { const li = el("li"); li.append(tag(f.codigo), document.createTextNode(" " + f.detalle)); ul.append(li); }
       td.append(ul); why.append(td); body.append(why);
       const b = el("button", "more", "por qué"); b.onclick = () => why.classList.toggle("hidden"); btnTd.append(b);
     }
   }
+  capTable(body.closest("table"), [...body.querySelectorAll("tr:not(.why)")], 8, "tablas");
   const fix = $("#fix"); fix.textContent = "";
   for (const a of (r.corrective_actions || []).slice(0, 3)) fix.append(el("li", null, a));
   $("#ids").textContent = r.audit_id;
@@ -346,9 +397,11 @@ async function cola(items) {
     const yes = el("button", "yes", "Aprobar"), no = el("button", "no", "Rechazar");
     yes.onclick = () => decidir(it.ticket, "aprobar", nota.value); no.onclick = () => decidir(it.ticket, "rechazar", nota.value);
     wrap.append(nota, yes, no); act.append(wrap);
-    tr.append(el("td", "tname", it.activo.replace(/^(public|main)\./, "")), el("td", null, it.organizacion), motivos, act); tb.append(tr);
+    tr.append(el("td", "tname", it.activo.replace(/^(public|main)\./, "")), el("td", null, it.organizacion), motivos, act);
+    if (tb.children.length >= 10) tr.classList.add("extra");
+    tb.append(tr);
   }
-  t.append(tb); box.append(t);
+  t.append(tb); box.append(t); capTable(t, items, 4, "pendientes");
 }
 
 async function decidir(ticket, accion, nota) {
@@ -377,7 +430,7 @@ function mostrar() {
 async function auditar() {
   const json = $("#json").value.trim(); if (!json) return;
   const btn = $("#btn"); btn.disabled = true; btn.textContent = "Auditando…";
-  $("#res").classList.add("hidden"); $("#qa").classList.add("hidden"); $("#procs").classList.add("hidden"); $("#risk").classList.add("hidden"); $("#grid").textContent = ""; drawSteps("esquema");
+  $("#res").classList.add("hidden"); $("#procs").classList.add("hidden"); $("#risk").classList.add("hidden"); $("#grid").textContent = ""; drawSteps("esquema");
   t0 = performance.now(); clearInterval(tick); tick = setInterval(() => { $("#timer").textContent = `${Math.round((performance.now() - t0) / 1000)} s`; }, 500);
   try {
     const res = await fetch("/api/auditar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ json }) });
@@ -475,35 +528,50 @@ function drawRiskTable() {
     const lv = el("td"); lv.append(el("span", "lvl " + x.nivel, x.nivel));
     const ctl = el("td", "ctl", x.controles_recomendados.length ? x.controles_recomendados.join("; ") : "—");
     const rs = el("td"); rs.append(el("span", "lvl " + x.residual_nivel, `${x.residual_puntaje} · ${x.residual_nivel}`));
-    tr.append(el("td", null, x.proceso), am, el("td", null, `${x.probabilidad}×${x.impacto}=${x.puntaje}`), lv, ctl, rs); body.append(tr);
+    tr.append(el("td", null, x.proceso), am, el("td", null, `${x.probabilidad}×${x.impacto}=${x.puntaje}`), lv, ctl, rs);
+    if (body.children.length >= 10) tr.classList.add("extra");
+    body.append(tr);
   }
+  capTable(body.closest("table"), rows, 6, "riesgos");
   $("#fCount").textContent = `${rows.length} de ${rk.riesgos.length} riesgos`;
 }
 
 let lastAudit = null;
 const SUGERENCIAS = ["¿Qué datos sensibles tiene la organización?", "¿Cuáles son los riesgos más altos?", "¿Qué controles faltan?",
                      "¿Qué procesos manejan datos personales?", "¿Hay envíos sin DPA?", "¿Qué tablas debe revisar el DPO?"];
-function showQA(r) {
-  lastAudit = r.audit_id; $("#qa").classList.remove("hidden"); $("#answer").classList.add("hidden");
+function addMsg(kind, text, src) {
+  const box = $("#cmsgs"), m = el("div", "msg " + kind, text);
+  if (src) m.append(el("div", "src", src));
+  box.append(m); box.scrollTop = box.scrollHeight; return m;
+}
+function suggestions(orgName) {
   const sg = $("#sug"); sg.textContent = "";
-  for (const q of SUGERENCIAS) {
-    const b = el("button", null, q.replace("la organización", r.case_id === "unsa" ? "la UNSA" : "la empresa"));
+  for (const q of SUGERENCIAS.slice(0, 4)) {
+    const b = el("button", null, q.replace("la organización", orgName));
     b.onclick = () => { $("#pregunta").value = b.textContent; preguntar(); }; sg.append(b);
   }
 }
+function showQA(r) {
+  lastAudit = r.audit_id;
+  const s = r.summary, rk = r.riesgos || {};
+  const altos = rk.por_nivel ? `, ${rk.por_nivel.Alto} riesgos altos` : "";
+  addMsg("bot", `Terminé la auditoría de ${r.organization}: ${s.activos} tablas, ${s.campos_pii} datos personales, ` +
+                `${s.registrados} actividades inscritas y ${s.pendientes} para el DPO${altos}. ¿Qué quieres saber?`);
+  suggestions(r.case_id === "unsa" ? "la UNSA" : "la empresa");
+}
 async function preguntar() {
-  const q = $("#pregunta").value.trim(); if (!q) return;
-  const box = $("#answer"); box.classList.remove("hidden"); box.textContent = "Consultando el inventario…";
+  const input = $("#pregunta"), q = input.value.trim(); if (!q) return;
+  input.value = ""; addMsg("user", q);
+  const wait = addMsg("bot wait", "Revisando el inventario…");
   const btn = $("#btnAsk"); btn.disabled = true;
   try {
     const res = await fetch("/api/preguntar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pregunta: q, audit_id: lastAudit }) });
-    const d = await res.json(); box.textContent = "";
-    if (!res.ok) { box.textContent = d.error || "No se pudo responder."; return; }
-    box.append(el("div", null, d.respuesta));
-    const via = d.modo === "reglas" ? "Respuesta generada con los datos del inventario" : `Redactado por ${d.modo} con los datos del inventario`;
-    box.append(el("div", "src", (d.fuentes.length ? "Fuentes: " + d.fuentes.join(", ") + " · " : "") + via));
-  } catch (e) { box.textContent = "Se perdió la conexión."; }
-  finally { btn.disabled = false; }
+    const d = await res.json(); wait.remove();
+    if (!res.ok) { addMsg("bot", res.status === 400 ? "Primero audita la organización (botón Auditar) y luego pregúntame." : (d.error || "No pude responder.")); return; }
+    const via = d.modo === "reglas" ? "con los datos del inventario" : `redactado por ${d.modo} con los datos del inventario`;
+    addMsg("bot", d.respuesta, (d.fuentes.length ? "Fuentes: " + d.fuentes.join(", ") + " · " : "") + via);
+  } catch (e) { wait.remove(); addMsg("bot", "Se perdió la conexión con el panel."); }
+  finally { btn.disabled = false; input.focus(); }
 }
 async function verFormatos() {
   const box = $("#fmt");
@@ -530,6 +598,10 @@ async function init() {
   $("#verJson").onclick = () => $("#json").classList.toggle("hidden");
   $("#verFmt").onclick = verFormatos;
   $("#btnAsk").onclick = preguntar;
+  $("#chatBtn").onclick = () => $("#chat").classList.toggle("open");
+  $("#chatClose").onclick = () => $("#chat").classList.remove("open");
+  addMsg("bot", "Hola, soy el asistente del Agente de Inventario y Datos. Audita la organización y pregúntame por sus datos personales, procesos, riesgos o controles.");
+  suggestions("la UNSA");
   $("#pregunta").addEventListener("keydown", (e) => { if (e.key === "Enter") preguntar(); });
   await estado(); await cola();
   const auto = new URLSearchParams(location.search).get("auditar");

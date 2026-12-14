@@ -188,7 +188,7 @@ def to_svg(analysis: Dict[str, Any]) -> str:
     out.append(f'<circle cx="{sx}" cy="{sy}" r="17" fill="#fff" stroke="#2E7A4F" stroke-width="2"/>')
     out.append(f'<circle cx="{ex}" cy="{ey}" r="17" fill="#fff" stroke="#B4501A" stroke-width="4"/>')
     for (x, y), s in zip(pos, steps):
-        stroke = "#B4501A" if s["alerta"] else ("#C98A1E" if s["sensible"] else "#2B63A0")
+        stroke = "#B4501A" if s["alerta"] else ("#C98A1E" if s["sensible"] else "#4A5260")
         fill = "#FBEADF" if s["alerta"] else ("#FBF1DC" if s["sensible"] else "#FFFFFF")
         out.append(f'<rect x="{x}" y="{y}" width="{TASK_W}" height="{TASK_H}" rx="10" fill="{fill}" stroke="{stroke}" stroke-width="2"><title>'
                    f'{_e(s["nombre"])}{" · datos: " + ", ".join(s["datos"]) if s["datos"] else ""}'
